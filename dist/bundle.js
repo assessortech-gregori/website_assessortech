@@ -599,8 +599,8 @@ function Hero() {
       position: 'absolute',
       inset: 0,
       pointerEvents: 'none',
-      backgroundImage: `linear-gradient(to right, rgba(14,17,22,.04) 1px, transparent 1px),
-                          linear-gradient(to bottom, rgba(14,17,22,.04) 1px, transparent 1px)`,
+      backgroundImage: `linear-gradient(to right, rgba(14,17,22,.03) 1px, transparent 1px),
+                          linear-gradient(to bottom, rgba(14,17,22,.03) 1px, transparent 1px)`,
       backgroundSize: '80px 80px',
       backgroundPosition: 'center top',
       WebkitMaskImage: 'linear-gradient(180deg, black, black 60%, transparent 100%)',
@@ -668,7 +668,7 @@ function Hero() {
       margin: 0,
       letterSpacing: '-0.005em'
     }
-  }, "Traduzimos a regra do seu neg\xF3cio em dashboards e indicadores que apoiam decis\xE3o. Independente do sistema, buscamos os dados e devolvemos clareza \u2014 sem projetos longos, em pequenas entregas constantes."), React.createElement("div", {
+  }, "Traduzimos a regra do seu neg\xF3cio em dashboards e indicadores que apoiam decis\xE3o. Independente do sistema, buscamos os dados e devolvemos o n\xFAmero que importa. Sem projetos longos, em pequenas entregas constantes."), React.createElement("div", {
     style: {
       display: 'flex',
       gap: 12
@@ -725,7 +725,7 @@ function Hero() {
   }, React.createElement(HeroMockup, null)))));
 }
 function HeroMockup() {
-  const bars = [42, 68, 51, 78, 64, 88, 72, 95, 84, 102, 91, 118];
+  const bars = [38, 58, 44, 49, 72, 54, 79, 62, 88, 100, 73, 92];
   return React.createElement("div", {
     style: {
       background: tokens.card,
@@ -755,9 +755,9 @@ function HeroMockup() {
     }
   }, "Receita \xB7 YTD"), React.createElement("div", {
     style: {
-      fontSize: 44,
+      fontSize: 42,
       letterSpacing: '-0.03em',
-      fontWeight: 500,
+      fontWeight: 600,
       marginTop: 6,
       color: tokens.ink
     }
@@ -767,10 +767,14 @@ function HeroMockup() {
     duration: 3000
   })), React.createElement("div", {
     style: {
+      display: 'inline-block',
       fontSize: 13,
       color: tokens.accent === '#97C93B' ? '#5e8a1f' : tokens.accent,
-      marginTop: 4,
-      fontWeight: 500
+      marginTop: 8,
+      fontWeight: 600,
+      background: 'rgba(151,201,59,.16)',
+      padding: '4px 10px',
+      borderRadius: 999
     }
   }, "\u2191 12,4% vs. ano anterior"), React.createElement("svg", {
     viewBox: "0 0 240 60",
@@ -779,18 +783,20 @@ function HeroMockup() {
       marginTop: 18
     }
   }, React.createElement("path", {
-    d: "M0,45 C30,42 50,38 80,32 S140,18 180,12 S230,8 240,6",
+    d: "M0,50 C3.3,48.3 13.3,40.7 20,40 C26.7,39.3 33.3,45.5 40,46 C46.7,46.5 53.3,45.7 60,43 C66.7,40.3 73.3,30.8 80,30 C86.7,29.2 93.3,38.7 100,38 C106.7,37.3 113.3,27 120,26 C126.7,25 133.3,33 140,32 C146.7,31 153.3,23 160,20 C166.7,17 173.3,13.3 180,14 C186.7,14.7 193.3,24.7 200,24 C206.7,23.3 213.3,12.7 220,10 C226.7,7.3 236.7,8.3 240,8",
     fill: "none",
     stroke: tokens.primary,
     strokeWidth: "2"
   }), React.createElement("path", {
-    d: "M0,45 C30,42 50,38 80,32 S140,18 180,12 S230,8 240,6 L240,60 L0,60 Z",
+    d: "M0,50 C3.3,48.3 13.3,40.7 20,40 C26.7,39.3 33.3,45.5 40,46 C46.7,46.5 53.3,45.7 60,43 C66.7,40.3 73.3,30.8 80,30 C86.7,29.2 93.3,38.7 100,38 C106.7,37.3 113.3,27 120,26 C126.7,25 133.3,33 140,32 C146.7,31 153.3,23 160,20 C166.7,17 173.3,13.3 180,14 C186.7,14.7 193.3,24.7 200,24 C206.7,23.3 213.3,12.7 220,10 C226.7,7.3 236.7,8.3 240,8 L240,60 L0,60 Z",
     fill: tokens.primary,
     fillOpacity: "0.08"
   }))), React.createElement("div", {
     style: {
       borderRight: `1px solid ${tokens.rule}`,
-      paddingRight: 24
+      paddingRight: 24,
+      display: 'flex',
+      flexDirection: 'column'
     }
   }, React.createElement("div", {
     style: {
@@ -806,7 +812,7 @@ function HeroMockup() {
       alignItems: 'flex-end',
       gap: 6,
       height: 130,
-      marginTop: 18
+      marginTop: 'auto'
     }
   }, bars.map((h, i) => React.createElement("div", {
     key: i,
@@ -840,7 +846,7 @@ function HeroMockup() {
       flexDirection: 'column',
       marginTop: 12
     }
-  }, [['Receita — mês atual', 'R$ 4,1M', 'up'], ['Margem bruta', '38,2%', 'up'], ['Inadimplência', '2,1%', 'down'], ['Ticket médio', 'R$ 1.840', 'up'], ['Custo por hora', 'R$ 142', 'flat']].map(([label, val, dir]) => React.createElement("div", {
+  }, [['Receita – mês atual', 'R$ 5,1M', 'up'], ['Margem bruta', '38,4%', 'up'], ['Ticket médio', 'R$ 2.581', 'up'], ['Clientes ativos', '1.248', 'flat'], ['Novos clientes', '67', 'flat']].map(([label, val, dir]) => React.createElement("div", {
     key: label,
     style: {
       display: 'flex',
@@ -857,7 +863,7 @@ function HeroMockup() {
   }, label), React.createElement("span", {
     style: {
       fontFamily: tokens.mono,
-      color: dir === 'up' ? '#5e8a1f' : dir === 'down' ? '#b3433a' : tokens.ink,
+      color: tokens.ink,
       fontSize: 13,
       fontWeight: 500
     }
@@ -1127,12 +1133,12 @@ function Diferenciais() {
   }, {
     n: '03',
     title: 'Pequenas entregas,\nconstantes.',
-    body: 'A gente entrega em ciclos curtos. O resultado aparece em semanas, não em meses. Você valida no caminho — sem chegar no fim do projeto e descobrir que precisa mudar tudo.',
+    body: 'A gente entrega em ciclos curtos. O resultado aparece em semanas, não em meses. Você valida no caminho, sem chegar no fim do projeto e descobrir que precisa mudar tudo.',
     tag: 'RITMO'
   }, {
     n: '04',
     title: 'Atendimento direto\ncom quem executa.',
-    body: 'Sem camadas de gerente de conta. Solução desenhada para a sua operação, não pacote pronto empurrado. Se precisar, vamos até você.',
+    body: 'Sem camadas de gerente de conta. Solução desenhada conforme a necessidade da sua operação. Se precisar, vamos até você.',
     tag: 'PROXIMIDADE'
   }];
   return React.createElement("section", {
@@ -1182,15 +1188,7 @@ function Diferenciais() {
       fontWeight: 500,
       color: "rgb(51, 116, 187)"
     }
-  }, "postura"), ", n\xE3o t\xF3picos.")), React.createElement("p", {
-    style: {
-      fontSize: 16,
-      color: tokens.inkSoft,
-      maxWidth: 360,
-      margin: 0,
-      lineHeight: 1.5
-    }
-  }, "Cada projeto reflete a realidade de cada cliente. Por isso o nosso jeito de trabalhar come\xE7a antes do primeiro dashboard."))), React.createElement("div", {
+  }, "postura"), ", n\xE3o t\xF3picos.")))), React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: '1fr 1fr',
@@ -1272,7 +1270,7 @@ function Metodologia() {
   const steps = [{
     n: '01',
     title: 'Levantamento',
-    body: 'Compreendemos os objetivos e desafios da sua empresa. Antes de uma linha de código, entendemos o negócio.',
+    body: 'Compreendemos os objetivos e desafios da sua empresa.',
     icon: 'discover'
   }, {
     n: '02',
@@ -1700,7 +1698,7 @@ function Beneficios() {
   }, {
     icon: 'clock',
     title: 'Tempo de volta.',
-    body: 'O time deixa de fechar planilha à mão toda semana. O relatório se atualiza sozinho, e as horas livres viram análise — não trabalho mecânico.'
+    body: 'O time deixa de fechar planilha à mão toda semana. O relatório se atualiza sozinho, e as horas livres viram análise de verdade.'
   }, {
     icon: 'pulse',
     title: 'Visão do todo.',
@@ -1817,6 +1815,9 @@ function Segmentos() {
     id: "segmentos",
     style: {
       padding: 'clamp(96px, 14vw, 140px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 120px)',
+      background: tokens.card,
+      borderTop: `1px solid ${tokens.rule}`,
+      borderBottom: `1px solid ${tokens.rule}`,
       fontFamily: tokens.sans
     }
   }, React.createElement("div", {
@@ -1896,7 +1897,7 @@ function SegCard({
       padding: 'clamp(20px, 4vw, 36px) clamp(14px, 3vw, 28px) clamp(20px, 4vw, 32px)',
       border: `1px solid ${tokens.rule}`,
       borderRadius: 12,
-      background: hover ? tokens.card : tokens.paper,
+      background: hover ? `${tokens.primary}10` : tokens.card,
       transition: 'all .25s',
       cursor: 'pointer',
       display: 'flex',
@@ -3450,19 +3451,10 @@ function Erro404Hero() {
         }
       }, "Ops!")
     ),
-    React.createElement(Reveal, { delay: 180 },
-      React.createElement("div", {
-        style: {
-          height: 1, width: 64,
-          background: tokens.rule,
-          margin: '40px auto 40px'
-        }
-      })
-    ),
     React.createElement(Reveal, { delay: 280 },
       React.createElement("h1", {
         style: {
-          margin: 0,
+          margin: '40px 0 0',
           fontSize: 'clamp(24px, 3vw, 36px)',
           lineHeight: 1.2,
           letterSpacing: '-0.02em',

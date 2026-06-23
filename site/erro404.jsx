@@ -27,17 +27,9 @@ function Erro404Hero() {
           </div>
         </Reveal>
 
-        <Reveal delay={180}>
-          <div style={{
-            height: 1, width: 64,
-            background: tokens.rule,
-            margin: '40px auto 40px'
-          }} />
-        </Reveal>
-
         <Reveal delay={280}>
           <h1 style={{
-            margin: 0,
+            margin: '40px 0 0',
             fontSize: 'clamp(24px, 3vw, 36px)',
             lineHeight: 1.2,
             letterSpacing: '-0.02em',
