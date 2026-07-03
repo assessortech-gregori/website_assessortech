@@ -4,10 +4,28 @@
 // ─── NAV ─────────────────────────────────────────────────────────
 function Nav({ page = 'home' }) {
   const [scrolled, setScrolled] = React.useState(false);
+  const [hidden, setHidden] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const navRef = React.useRef(null);
+  const [navH, setNavH] = React.useState(0);
 
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const measure = () => { if (navRef.current) setNavH(navRef.current.offsetHeight); };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [scrolled, menuOpen]);
+
+  React.useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      // Esconde ao rolar pra baixo; reaparece JÁ ao rolar pra cima (sem voltar ao topo)
+      if (y > last && y > 120) setHidden(true);
+      else if (y < last) setHidden(false);
+      last = y;
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -31,14 +49,15 @@ function Nav({ page = 'home' }) {
 
   return (
     <React.Fragment>
-      <nav style={{
+      <nav ref={navRef} style={{
         position: 'sticky', top: 0, zIndex: 50,
         padding: '14px clamp(18px, 5vw, 56px)',
-        background: scrolled ? 'rgba(250,250,247,.85)' : 'transparent',
-        backdropFilter: scrolled ? 'saturate(160%) blur(14px)' : 'none',
-        WebkitBackdropFilter: scrolled ? 'saturate(160%) blur(14px)' : 'none',
-        borderBottom: scrolled ? `1px solid ${tokens.rule}` : '1px solid transparent',
-        transition: 'all .25s ease',
+        background: (scrolled && !menuOpen) ? 'rgba(255,255,255,.85)' : tokens.card,
+        backdropFilter: (scrolled && !menuOpen) ? 'saturate(160%) blur(14px)' : 'none',
+        WebkitBackdropFilter: (scrolled && !menuOpen) ? 'saturate(160%) blur(14px)' : 'none',
+        borderBottom: (scrolled || menuOpen) ? `1px solid ${tokens.rule}` : '1px solid transparent',
+        transform: (hidden && !menuOpen) ? 'translateY(-100%)' : 'translateY(0)',
+        transition: 'transform .3s cubic-bezier(.2,.7,.2,1), background .25s ease, border-color .25s ease, backdrop-filter .25s ease',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         fontFamily: tokens.sans
       }}>
@@ -77,9 +96,9 @@ function Nav({ page = 'home' }) {
         {/* Hambúrguer mobile — escondido em desktop via CSS .nav-burger */}
         <button
           className="nav-burger"
-          aria-label="Abrir menu"
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(true)}
+          onClick={() => setMenuOpen((o) => !o)}
           style={{
             display: 'none',
             background: 'transparent',
@@ -91,58 +110,32 @@ function Nav({ page = 'home' }) {
             alignItems: 'center', justifyContent: 'center',
           }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
+            {menuOpen
+              ? <React.Fragment><line x1="6" y1="6" x2="18" y2="18" /><line x1="6" y1="18" x2="18" y2="6" /></React.Fragment>
+              : <React.Fragment><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></React.Fragment>}
           </svg>
         </button>
       </nav>
 
-      {/* Overlay drawer mobile */}
+      {/* Painel de menu mobile — abaixo do nav real (sem cabeçalho duplicado) */}
       {menuOpen && (
         <div role="dialog" aria-modal="true" style={{
-          position: 'fixed', inset: 0, zIndex: 100,
-          background: tokens.paper,
+          position: 'fixed', top: navH, left: 0, right: 0, bottom: 0, zIndex: 40,
+          background: tokens.card,
           display: 'flex', flexDirection: 'column',
           fontFamily: tokens.sans,
           animation: 'navMenuIn .22s cubic-bezier(.2,.7,.2,1)',
+          overflowY: 'auto',
         }}>
           <style>{`
             @keyframes navMenuIn {
-              from { opacity: 0; transform: translateY(-6px); }
+              from { opacity: 0; transform: translateY(-8px); }
               to   { opacity: 1; transform: translateY(0); }
             }
           `}</style>
 
-          {/* Topo: logo + X (alinhado igual ao Nav) */}
           <div style={{
-            padding: '14px clamp(18px, 5vw, 56px)',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            borderBottom: `1px solid ${tokens.rule}`,
-          }}>
-            <a href={logoHref} onClick={closeMenu} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: tokens.ink }}>
-              <AssessorLogo size={26} primary={tokens.primary} accent={tokens.accent} />
-              <span style={{ fontSize: 16, letterSpacing: '-0.01em', fontWeight: 500 }}>AssessorTech</span>
-            </a>
-            <button
-              aria-label="Fechar menu"
-              onClick={closeMenu}
-              style={{
-                background: 'transparent', border: 'none', padding: 8, margin: -8,
-                cursor: 'pointer', color: tokens.ink,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="6" y1="18" x2="18" y2="6" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Lista de links + CTA */}
-          <div style={{
-            flex: 1, overflowY: 'auto',
-            padding: 'clamp(28px, 6vw, 56px) clamp(20px, 5vw, 56px)',
+            padding: 'clamp(20px, 5vw, 40px) clamp(20px, 5vw, 56px) clamp(32px, 8vw, 64px)',
             display: 'flex', flexDirection: 'column',
           }}>
             {links.map((l, i) => (

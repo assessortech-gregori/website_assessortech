@@ -1,5 +1,5 @@
-// Página Projetos — composição (hero, galeria, stack, CTA)
-// Usa tokens tokens, Nav, Footer e PROJETOS / ProjetoVisual de projetos-data.jsx
+// Página Projetos — composição (hero, stack, CTA)
+// Usa tokens, Nav, Footer e PROJETOS de projetos-data.jsx
 
 const projStyles = {
   embedBase: 'https://app.powerbi.com/view?r='
@@ -39,7 +39,7 @@ function ProjetosHero() {
       <div style={{ maxWidth: 1240, margin: '0 auto' }}>
         <h1 style={{
           margin: 0,
-          fontSize: 'clamp(36px, 5.6vw, 88px)',
+          fontSize: 'clamp(64px, 6.5vw, 88px)',
           lineHeight: 1,
           letterSpacing: '-0.04em',
           fontWeight: 500,
@@ -51,70 +51,6 @@ function ProjetosHero() {
           </span>
           . Pode clicar.
         </h1>
-      </div>
-    </section>
-  );
-}
-
-// ─── Card individual (para galeria) ──────────────────────────────
-function ProjetoCard({ projeto, density, idx }) {
-  return (
-    <article id={`p-${projeto.num}`} style={{
-      padding: density === 'compact' ? '40px 0 24px' : '64px 0 32px',
-      borderTop: idx === 0 ? 'none' : `1px solid ${tokens.rule}`,
-      fontFamily: tokens.sans
-    }}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        gap: 24,
-        marginBottom: 20,
-        flexWrap: 'wrap'
-      }}>
-        <h2 style={{
-          margin: 0,
-          fontSize: 'clamp(32px, 3.2vw, 48px)',
-          lineHeight: 1.05,
-          letterSpacing: '-0.03em',
-          fontWeight: 500,
-          color: tokens.ink
-        }}>
-          {projeto.titulo}
-        </h2>
-        <a
-          href={projStyles.embedBase + projeto.embedKey}
-          target="_blank" rel="noopener noreferrer"
-          style={{
-            fontSize: 13,
-            color: tokens.inkSoft, textDecoration: 'none',
-            transition: 'color .15s',
-            whiteSpace: 'nowrap'
-          }}
-          onMouseEnter={e => e.currentTarget.style.color = tokens.ink}
-          onMouseLeave={e => e.currentTarget.style.color = tokens.inkSoft}>
-          Tela cheia ↗
-        </a>
-      </div>
-
-      <ProjetoCover projeto={projeto} height={density === 'compact' ? 460 : 580} />
-    </article>
-  );
-}
-
-// ─── Galeria simples (sem categorias) ────────────────────────────
-function ProjetosGallery({ density }) {
-  return (
-    <section style={{ padding: 'clamp(16px, 3vw, 24px) clamp(20px, 5vw, 56px) clamp(64px, 10vw, 80px)', fontFamily: tokens.sans }}>
-      <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-        {PROJETOS.map((p, i) => (
-          <ProjetoCard
-            key={p.num}
-            projeto={p}
-            idx={i}
-            density={density}
-          />
-        ))}
       </div>
     </section>
   );

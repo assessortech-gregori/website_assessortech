@@ -50,16 +50,18 @@ Desde 2019. Atendemos indústrias de pequeno, médio e grande porte.
 - `404.html` — página de erro
 
 **Home (ordem fixa):**
-1. **Nav** sticky (transparente → vidro com blur ao scrollar)
-2. **Hero** — manifesto tipográfico + 2 CTAs + mockup dashboard
-3. **Conexões** — frase "qualquer sistema, qualquer fonte" + carrossel infinito de 18 logos
-4. **Manifesto (Sobre nós)** — headline + 3 KPIs (100+ clientes, 25+ sistemas, 2019)
-5. **Diferenciais** — 4 cards (postura, não features)
-6. **Metodologia** — 5 passos (Levantamento → Modelagem → Desenvolvimento → Validação → Suporte)
+1. **Nav** sticky — fundo branco (`card`) sempre; ao scrollar vira vidro branco com blur. Esconde ao rolar pra baixo, reaparece imediatamente ao rolar pra cima (`hidden` state, sem precisar voltar ao topo).
+2. **Hero** — manifesto tipográfico + 2 CTAs (fundo `card`/branco; mockup dashboard vive no Sobre nós)
+3. **Manifesto (Sobre nós)** — eyebrow + headline + **mockup dashboard primeiro**, depois grid `.sobre-grid` com 3 parágrafos de descrição + 2 KPIs (100+ clientes, 30+ sistemas). KPIs empilhados com marcador vertical curto verde (`accent`) à esquerda. **Fecha com o carrossel infinito de 19 logos de clientes** (`#clientes`, absorvido aqui): frase-âncora em sans 19px `inkSoft` ("Empresas que confiam em nosso trabalho:") + carrossel logo abaixo, sem divisória, colado à seção (margem ~40px). Fica logo abaixo do KPI "100+ clientes" pra virar prova concreta do número (fundo `paper`)
+4. **Conexões** — frase "qualquer sistema, qualquer fonte" + grade de 20 logos de sistemas integrados (coloridos, crescem no hover) (fundo `card`)
+5. **Diferenciais** — 4 cards (postura, não features) (fundo `paper`)
+6. **Metodologia** — 5 passos: Levantamento → Modelagem → Desenvolvimento → Validação → Suporte (fundo `card`)
 7. **Benefícios** — bloco escuro (`ink`), 3 cards
-8. **Segmentos** — grid de 8 áreas (cards clicáveis levam a `#contato`)
-9. **Contato** — 4 cards de info + form (Web3Forms)
+8. **Segmentos** — grid de 8 áreas (cards clicáveis levam a `#contato`) (fundo `paper`)
+9. **Contato** — 4 cards de info + form (Web3Forms) (fundo `card`)
 10. **Footer**
+
+> **Ritmo de cor:** alterna limpo do Hero até Metodologia — Hero (`card`) → Sobre (`paper`, com carrossel de clientes ao fim) → Conexões (`card`) → Diferenciais (`paper`) → Metodologia (`card`) → **Benefícios (`ink`, única âncora escura)** → Segmentos (`paper`) → Contato (`card`). O `#clientes` deixou de ser bloco `card` próprio — a âncora agora vive dentro do Sobre nós.
 
 ## Arquitetura técnica
 - **Source:** `site/*.jsx` (sem Babel em produção)
@@ -75,7 +77,7 @@ Desde 2019. Atendemos indústrias de pequeno, médio e grande porte.
 **Camada 2 — Estrutural (`<style id="mobile-overrides">` em cada HTML):**
 - Bloco `@media (max-width: 768px) { ... !important }` em `index.html`, `projetos.html`, `privacidade.html`.
 - Colapsa grids 2+ col → 1 col (Hero, Contato, Metodologia, etc).
-- Segmentos vira 2 cols, Manifesto stats fica 3 cols com fonte reduzida.
+- Segmentos vira 2 cols. Sobre nós (`.sobre-grid`) colapsa texto|KPIs para 1 col.
 - Nav: links inline (`.nav-links`) escondidos, hambúrguer (`.nav-burger`) aparece → abre drawer full-screen.
 - Footer: pilha vertical centrada.
 

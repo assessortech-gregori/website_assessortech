@@ -96,70 +96,12 @@ function AssessorLogo({
     }
   });
 }
-function AssessorLogoLegacy({
-  size = 28,
-  primary = '#3374BB',
-  accent = '#97C93B'
-}) {
-  return React.createElement("svg", {
-    width: size,
-    height: size,
-    viewBox: "0 0 100 100",
-    fill: "none",
-    "aria-label": "AssessorTech"
-  }, React.createElement("path", {
-    d: "M50 8 C73 8 92 27 92 50 L92 92 L78 92 L78 78 C72 86 62 92 50 92 C27 92 8 73 8 50 C8 27 27 8 50 8 Z",
-    fill: primary
-  }), React.createElement("path", {
-    d: "M50 24 C64 24 76 36 76 50 C76 64 64 76 50 76 C46 76 42 75 39 73 L28 78 L31 68 C27 63 24 57 24 50 C24 36 36 24 50 24 Z",
-    fill: "#fff"
-  }), React.createElement("circle", {
-    cx: "38",
-    cy: "50",
-    r: "4.5",
-    fill: accent
-  }), React.createElement("circle", {
-    cx: "50",
-    cy: "50",
-    r: "4.5",
-    fill: accent
-  }), React.createElement("circle", {
-    cx: "62",
-    cy: "50",
-    r: "4.5",
-    fill: accent
-  }));
-}
-function ImagePlaceholder({
-  label,
-  ratio = '16/9',
-  tone = 'light'
-}) {
-  const isDark = tone === 'dark';
-  return React.createElement("div", {
-    style: {
-      aspectRatio: ratio,
-      background: isDark ? 'repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 8px, rgba(255,255,255,.08) 8px 16px)' : 'repeating-linear-gradient(135deg, rgba(14,17,22,.03) 0 8px, rgba(14,17,22,.06) 8px 16px)',
-      border: `1px dashed ${isDark ? 'rgba(255,255,255,.2)' : 'rgba(14,17,22,.18)'}`,
-      borderRadius: 4,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontFamily: '"Geist Mono", ui-monospace, monospace',
-      fontSize: 11,
-      letterSpacing: '0.06em',
-      textTransform: 'uppercase',
-      color: isDark ? 'rgba(255,255,255,.55)' : 'rgba(14,17,22,.45)'
-    }
-  }, label);
-}
 Object.assign(window, {
   tokens,
   useReveal,
   Reveal,
   CountUp,
   AssessorLogo,
-  ImagePlaceholder
 });
 
 // ─── site/nav.jsx ─────────────────────────────────────
@@ -167,9 +109,24 @@ function Nav({
   page = 'home'
 }) {
   const [scrolled, setScrolled] = React.useState(false);
+  const [hidden, setHidden] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const navRef = React.useRef(null);
+  const [navH, setNavH] = React.useState(0);
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const measure = () => { if (navRef.current) setNavH(navRef.current.offsetHeight); };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [scrolled, menuOpen]);
+  React.useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (y > last && y > 120) setHidden(true);else if (y < last) setHidden(false);
+      last = y;
+    };
     window.addEventListener('scroll', onScroll, {
       passive: true
     });
@@ -191,16 +148,18 @@ function Nav({
   const logoHref = onHome ? '#top' : 'index.html#top';
   const closeMenu = () => setMenuOpen(false);
   return React.createElement(React.Fragment, null, React.createElement("nav", {
+    ref: navRef,
     style: {
       position: 'sticky',
       top: 0,
       zIndex: 50,
       padding: '14px clamp(18px, 5vw, 56px)',
-      background: scrolled ? 'rgba(250,250,247,.85)' : 'transparent',
-      backdropFilter: scrolled ? 'saturate(160%) blur(14px)' : 'none',
-      WebkitBackdropFilter: scrolled ? 'saturate(160%) blur(14px)' : 'none',
-      borderBottom: scrolled ? `1px solid ${tokens.rule}` : '1px solid transparent',
-      transition: 'all .25s ease',
+      background: (scrolled && !menuOpen) ? 'rgba(255,255,255,.85)' : tokens.card,
+      backdropFilter: (scrolled && !menuOpen) ? 'saturate(160%) blur(14px)' : 'none',
+      WebkitBackdropFilter: (scrolled && !menuOpen) ? 'saturate(160%) blur(14px)' : 'none',
+      borderBottom: (scrolled || menuOpen) ? `1px solid ${tokens.rule}` : '1px solid transparent',
+      transform: hidden && !menuOpen ? 'translateY(-100%)' : 'translateY(0)',
+      transition: 'transform .3s cubic-bezier(.2,.7,.2,1), background .25s ease, border-color .25s ease, backdrop-filter .25s ease',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -282,9 +241,9 @@ function Nav({
     }
   }), "Projetos ", !onProjetos && '→')), React.createElement("button", {
     className: "nav-burger",
-    "aria-label": "Abrir menu",
+    "aria-label": menuOpen ? 'Fechar menu' : 'Abrir menu',
     "aria-expanded": menuOpen,
-    onClick: () => setMenuOpen(true),
+    onClick: () => setMenuOpen(o => !o),
     style: {
       display: 'none',
       background: 'transparent',
@@ -304,86 +263,40 @@ function Nav({
     stroke: "currentColor",
     strokeWidth: "1.8",
     strokeLinecap: "round"
-  }, React.createElement("line", { x1: "4", y1: "7", x2: "20", y2: "7" }),
-     React.createElement("line", { x1: "4", y1: "12", x2: "20", y2: "12" }),
-     React.createElement("line", { x1: "4", y1: "17", x2: "20", y2: "17" })))),
+  }, menuOpen
+     ? React.createElement(React.Fragment, null,
+         React.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }),
+         React.createElement("line", { x1: "6", y1: "18", x2: "18", y2: "6" }))
+     : React.createElement(React.Fragment, null,
+         React.createElement("line", { x1: "4", y1: "7", x2: "20", y2: "7" }),
+         React.createElement("line", { x1: "4", y1: "12", x2: "20", y2: "12" }),
+         React.createElement("line", { x1: "4", y1: "17", x2: "20", y2: "17" }))))),
     menuOpen && React.createElement("div", {
       role: "dialog",
       "aria-modal": "true",
       style: {
         position: 'fixed',
-        inset: 0,
-        zIndex: 100,
-        background: tokens.paper,
+        top: navH,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 40,
+        background: tokens.card,
         display: 'flex',
         flexDirection: 'column',
         fontFamily: tokens.sans,
-        animation: 'navMenuIn .22s cubic-bezier(.2,.7,.2,1)'
+        animation: 'navMenuIn .22s cubic-bezier(.2,.7,.2,1)',
+        overflowY: 'auto'
       }
     }, React.createElement("style", null, `
             @keyframes navMenuIn {
-              from { opacity: 0; transform: translateY(-6px); }
+              from { opacity: 0; transform: translateY(-8px); }
               to   { opacity: 1; transform: translateY(0); }
             }
           `),
       React.createElement("div", {
         style: {
-          padding: '14px clamp(18px, 5vw, 56px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: `1px solid ${tokens.rule}`
-        }
-      }, React.createElement("a", {
-        href: logoHref,
-        onClick: closeMenu,
-        style: {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          textDecoration: 'none',
-          color: tokens.ink
-        }
-      }, React.createElement(AssessorLogo, {
-        size: 26,
-        primary: tokens.primary,
-        accent: tokens.accent
-      }), React.createElement("span", {
-        style: {
-          fontSize: 16,
-          letterSpacing: '-0.01em',
-          fontWeight: 500
-        }
-      }, "AssessorTech")),
-      React.createElement("button", {
-        "aria-label": "Fechar menu",
-        onClick: closeMenu,
-        style: {
-          background: 'transparent',
-          border: 'none',
-          padding: 8,
-          margin: -8,
-          cursor: 'pointer',
-          color: tokens.ink,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }
-      }, React.createElement("svg", {
-        width: "24",
-        height: "24",
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        strokeWidth: "1.8",
-        strokeLinecap: "round"
-      }, React.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }),
-         React.createElement("line", { x1: "6", y1: "18", x2: "18", y2: "6" })))),
-      React.createElement("div", {
-        style: {
-          flex: 1,
-          overflowY: 'auto',
-          padding: 'clamp(28px, 6vw, 56px) clamp(20px, 5vw, 56px)',
+          padding: 'clamp(20px, 5vw, 40px) clamp(20px, 5vw, 56px) clamp(32px, 8vw, 64px)',
           display: 'flex',
           flexDirection: 'column'
         }
@@ -592,6 +505,7 @@ function Hero() {
       padding: 'clamp(40px, 6vw, 64px) clamp(20px, 5vw, 56px) clamp(72px, 12vw, 120px)',
       position: 'relative',
       overflow: 'hidden',
+      background: tokens.card,
       fontFamily: tokens.sans
     }
   }, React.createElement("div", {
@@ -612,16 +526,26 @@ function Hero() {
           from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .hero-line-mask { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-        .hero-line-mask > span {
+        .hero-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+        .hero-word > span {
           display: inline-block;
           transform: translateY(110%);
           animation: heroLineUp 1.1s cubic-bezier(.2,.8,.2,1) forwards;
         }
-        .hero-line-mask:nth-child(1) > span { animation-delay: .15s; }
-        .hero-line-mask:nth-child(2) > span { animation-delay: .3s; }
-        .hero-line-mask:nth-child(3) > span { animation-delay: .45s; }
         .hero-fade { opacity: 0; animation: heroFadeUp 1s .9s forwards; }
+        .hero-br { display: none; }
+        @media (min-width: 769px) { .hero-br { display: inline; } }
+
+        .projetos-cta {
+          background: #3374BB;
+          color: #fff;
+          border: none;
+          transition: transform .2s;
+        }
+
+        @keyframes cueBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+        .hero-scroll-cue { animation: cueBob 1.6s ease-in-out infinite; }
+        .hero-scroll-cue svg:nth-child(2) { margin-top: -5px; opacity: .5; }
       `), React.createElement("div", {
     style: {
       maxWidth: 1240,
@@ -631,26 +555,45 @@ function Hero() {
   }, React.createElement("h1", {
     style: {
       margin: 0,
-      fontSize: 'clamp(40px, 8vw, 132px)',
+      fontSize: 'clamp(64px, 8.5vw, 132px)',
       lineHeight: 0.92,
       letterSpacing: '-0.04em',
       fontWeight: 500,
       color: tokens.ink
     }
+  }, [{
+    t: 'Intelig\xEAncia'
+  }, {
+    t: 'de'
+  }, {
+    t: 'dados',
+    br: true
+  }, {
+    t: 'com'
+  }, {
+    t: 'experi\xEAncia',
+    italic: true,
+    br: true
+  }, {
+    t: 'de'
+  }, {
+    t: 'neg\xF3cio.'
+  }].map((w, i) => React.createElement(React.Fragment, {
+    key: i
   }, React.createElement("span", {
-    className: "hero-line-mask"
-  }, React.createElement("span", null, "Intelig\xEAncia de dados")), React.createElement("span", {
-    className: "hero-line-mask"
-  }, React.createElement("span", null, "com", ' ', React.createElement("span", {
-    style: {
+    className: "hero-word"
+  }, React.createElement("span", {
+    style: Object.assign({
+      animationDelay: `${0.15 + i * 0.09}s`
+    }, w.italic ? {
       fontFamily: tokens.serif,
       fontStyle: 'italic',
       color: tokens.primary,
       fontWeight: 500
-    }
-  }, "experi\xEAncia"))), React.createElement("span", {
-    className: "hero-line-mask"
-  }, React.createElement("span", null, "de neg\xF3cio."))), React.createElement("div", {
+    } : {})
+  }, w.t)), ' ', w.br && React.createElement("br", {
+    className: "hero-br"
+  })))), React.createElement("div", {
     className: "hero-fade",
     style: {
       marginTop: 'clamp(32px, 5vw, 56px)',
@@ -661,8 +604,8 @@ function Hero() {
     }
   }, React.createElement("p", {
     style: {
-      fontSize: 22,
-      lineHeight: 1.4,
+      fontSize: 'clamp(15px, 3.8vw, 22px)',
+      lineHeight: 1.45,
       color: tokens.inkSoft,
       maxWidth: 620,
       margin: 0,
@@ -674,59 +617,92 @@ function Hero() {
       gap: 12
     }
   }, React.createElement("a", {
-    href: "#contato",
+    href: "projetos.html",
+    className: "projetos-cta",
     style: {
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: 500,
-      padding: '14px 22px',
+      padding: '17px 30px',
       borderRadius: 999,
-      background: tokens.primary,
-      color: '#fff',
-      textDecoration: 'none',
-      transition: 'transform .2s, box-shadow .2s',
-      boxShadow: '0 1px 0 rgba(0,0,0,.04)'
+      textDecoration: 'none'
     },
     onMouseEnter: e => {
-      e.currentTarget.style.transform = 'translateY(-2px)';
-      e.currentTarget.style.boxShadow = `0 8px 24px ${tokens.primary}40`;
+      e.currentTarget.style.transform = 'translateY(-4px)';
+      e.currentTarget.style.boxShadow = '0 14px 28px -10px rgba(51,116,187,.55)';
+      e.currentTarget.style.background = tokens.primaryDeep;
     },
     onMouseLeave: e => {
       e.currentTarget.style.transform = 'translateY(0)';
-      e.currentTarget.style.boxShadow = '0 1px 0 rgba(0,0,0,.04)';
+      e.currentTarget.style.boxShadow = 'none';
+      e.currentTarget.style.background = tokens.primary;
     }
-  }, "Come\xE7ar um projeto"), React.createElement("a", {
-    href: "#metodologia",
+  }, "Nossos projetos"), React.createElement("a", {
+    href: "#contato",
     style: {
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: 500,
-      padding: '14px 22px',
+      padding: '17px 30px',
       borderRadius: 999,
       background: 'transparent',
       color: tokens.ink,
       textDecoration: 'none',
       border: `1px solid ${tokens.rule}`,
-      transition: 'background .15s, border-color .15s'
+      transition: 'transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background .15s, border-color .15s'
     },
     onMouseEnter: e => {
+      e.currentTarget.style.transform = 'translateY(-4px)';
       e.currentTarget.style.background = tokens.card;
-      e.currentTarget.style.borderColor = 'rgba(14,17,22,.2)';
+      e.currentTarget.style.borderColor = 'rgba(14,17,22,.28)';
+      e.currentTarget.style.boxShadow = '0 14px 28px -12px rgba(14,17,22,.28)';
     },
     onMouseLeave: e => {
+      e.currentTarget.style.transform = 'translateY(0)';
       e.currentTarget.style.background = 'transparent';
       e.currentTarget.style.borderColor = tokens.rule;
+      e.currentTarget.style.boxShadow = 'none';
     }
-  }, "Como trabalhamos"))), React.createElement(Reveal, {
-    delay: 400
-  }, React.createElement("div", {
+  }, "Falar com a gente"))), React.createElement("a", {
+    href: "#sobre",
+    className: "hero-scroll-cue",
+    "aria-label": "Rolar para ver mais",
     style: {
-      marginTop: 'clamp(56px, 8vw, 96px)',
-      position: 'relative'
+      display: 'none',
+      margin: '30px auto 0',
+      width: 'fit-content',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: 1,
+      color: tokens.primary,
+      textDecoration: 'none'
     }
-  }, React.createElement(HeroMockup, null)))));
+  }, React.createElement("svg", {
+    width: "32",
+    height: "18",
+    viewBox: "0 0 24 14",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, React.createElement("path", {
+    d: "M4 3l8 7 8-7"
+  })), React.createElement("svg", {
+    width: "32",
+    height: "18",
+    viewBox: "0 0 24 14",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, React.createElement("path", {
+    d: "M4 3l8 7 8-7"
+  })))));
 }
 function HeroMockup() {
   const bars = [40, 58, 44, 49, 62, 54, 66, 69, 88, 100, 83, 92];
   return React.createElement("div", {
+    className: "dash-mock",
     style: {
       background: tokens.card,
       borderRadius: 14,
@@ -754,6 +730,7 @@ function HeroMockup() {
       textTransform: 'uppercase'
     }
   }, "Receita \xB7 YTD"), React.createElement("div", {
+    className: "dash-kpi-num",
     style: {
       fontSize: 42,
       letterSpacing: '-0.03em',
@@ -807,6 +784,7 @@ function HeroMockup() {
       textTransform: 'uppercase'
     }
   }, "Margem por M\xEAs"), React.createElement("div", {
+    className: "dash-bars",
     style: {
       display: 'flex',
       alignItems: 'flex-end',
@@ -869,6 +847,206 @@ function HeroMockup() {
     }
   }, val))))));
 }
+function Conexoes() {
+  const sistemas = [{
+    nome: 'Senior',
+    slug: 'senior',
+    logo: true
+  }, {
+    nome: 'Promob',
+    slug: 'promob',
+    logo: true
+  }, {
+    nome: 'Focco',
+    slug: 'focco',
+    logo: true
+  }, {
+    nome: 'TOTVS Protheus',
+    slug: 'protheus',
+    logo: true
+  }, {
+    nome: 'TOTVS Datasul',
+    slug: 'datasul',
+    logo: true
+  }, {
+    nome: 'Metadados',
+    slug: 'metadados',
+    logo: true
+  }, {
+    nome: 'Domínio',
+    slug: 'dominio',
+    logo: true
+  }, {
+    nome: 'JB Software',
+    slug: 'jb-software',
+    logo: true
+  }, {
+    nome: 'Bling',
+    slug: 'bling',
+    logo: true
+  }, {
+    nome: 'Ahead',
+    slug: 'ahead',
+    logo: true
+  }, {
+    nome: 'TDS',
+    slug: 'tds',
+    logo: true
+  }, {
+    nome: 'AT Info',
+    slug: 'atinfo',
+    logo: true
+  }, {
+    nome: 'Teknisa',
+    slug: 'teknisa',
+    logo: true
+  }, {
+    nome: 'Decisão',
+    slug: 'decisao',
+    logo: true
+  }, {
+    nome: 'Softbyte',
+    slug: 'softbyte',
+    logo: true
+  }, {
+    nome: 'CRM Simples',
+    slug: 'crm-simples',
+    logo: true
+  }, {
+    nome: 'Ploomes',
+    slug: 'ploomes',
+    logo: true
+  }, {
+    nome: 'Otimizy',
+    slug: 'otimizy',
+    logo: true
+  }, {
+    nome: 'Movidesk',
+    slug: 'movidesk',
+    logo: true
+  }, {
+    nome: '+ outros',
+    slug: 'mais',
+    mais: true
+  }];
+  return React.createElement("section", {
+    id: "conexoes",
+    style: {
+      padding: 'clamp(80px, 12vw, 120px) clamp(20px, 5vw, 56px)',
+      borderTop: `1px solid ${tokens.rule}`,
+      borderBottom: `1px solid ${tokens.rule}`,
+      background: tokens.card,
+      fontFamily: tokens.sans
+    }
+  }, React.createElement("style", null, `
+        .sys-cell { position: relative; transition: background .2s ease; }
+        .sys-cell::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: ${tokens.accent}; transition: width .35s cubic-bezier(.2,.8,.2,1); }
+        .sys-cell:hover { background: ${tokens.paper}; }
+        .sys-cell:hover::after { width: 100%; }
+        .sys-cell img { max-height: 52px; max-width: 78%; width: auto; height: auto; object-fit: contain; transition: transform .25s ease; }
+        .sys-cell:hover img { transform: scale(1.14); }
+        .sys-name { font-family: ${tokens.mono}; font-size: 14px; letter-spacing: -0.01em; color: ${tokens.inkMuted}; text-align: center; transition: color .2s ease; }
+        .sys-cell:hover .sys-name { color: ${tokens.ink}; }
+        .sys-cell--mais::after { display: none; }
+        .sys-mais { font-family: ${tokens.mono}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${tokens.inkMuted}; text-align: center; }
+      `), React.createElement("div", {
+    style: {
+      maxWidth: 1240,
+      margin: '0 auto'
+    }
+  }, React.createElement(Reveal, null, React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: tokens.inkMuted,
+      fontFamily: tokens.mono,
+      letterSpacing: '0.08em',
+      textTransform: 'uppercase'
+    }
+  }, "Conex\xF5es"), React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-end',
+      gap: 'clamp(20px, 4vw, 48px)',
+      flexWrap: 'wrap',
+      marginTop: 14
+    }
+  }, React.createElement("p", {
+    style: {
+      fontSize: 'clamp(17px, 4.2vw, 22px)',
+      lineHeight: 1.35,
+      margin: 0,
+      color: tokens.ink,
+      letterSpacing: '-0.01em',
+      overflowWrap: 'break-word',
+      maxWidth: 640
+    }
+  }, "Qualquer sistema. Qualquer fonte.", ' ', React.createElement("span", {
+    style: {
+      color: tokens.inkSoft
+    }
+  }, "Garimpamos o dado onde ele estiver.")))), React.createElement(Reveal, {
+    delay: 120
+  }, React.createElement("div", {
+    className: "sys-grid",
+    style: {
+      marginTop: 'clamp(40px, 6vw, 64px)',
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+      borderTop: `1px solid ${tokens.rule}`,
+      borderLeft: `1px solid ${tokens.rule}`
+    }
+  }, sistemas.map((s, i) => React.createElement("div", {
+    key: i,
+    className: s.mais ? "sys-cell sys-cell--mais" : "sys-cell",
+    title: s.nome,
+    style: {
+      borderRight: `1px solid ${tokens.rule}`,
+      borderBottom: `1px solid ${tokens.rule}`,
+      height: 'clamp(96px, 12vw, 124px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '16px 20px'
+    }
+  }, s.mais ? React.createElement("span", {
+    className: "sys-mais"
+  }, "+ outros sistemas") : s.logo ? React.createElement("img", {
+    src: `site/img/sistemas/logo-${s.slug}.png`,
+    alt: s.nome
+  }) : React.createElement("span", {
+    className: "sys-name"
+  }, s.nome))))), React.createElement(Reveal, {
+    delay: 200
+  }, React.createElement("div", {
+    style: {
+      marginTop: 'clamp(28px, 4vw, 40px)',
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: 6,
+      flexWrap: 'wrap'
+    }
+  }, React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 'clamp(14px, 3vw, 16px)',
+      lineHeight: 1.4,
+      color: tokens.inkSoft,
+      letterSpacing: '-0.005em'
+    }
+  }, "N\xE3o achou o seu aqui? N\xE3o tem problema,"), React.createElement("a", {
+    href: "#contato",
+    style: {
+      fontSize: 'clamp(14px, 3vw, 16px)',
+      fontWeight: 500,
+      color: tokens.primary,
+      textDecoration: 'none',
+      letterSpacing: '-0.005em',
+      borderBottom: `1px solid ${tokens.primary}`,
+      paddingBottom: 1
+    }
+  }, "fale com a gente")))));
+}
 function Clientes() {
   const logos = [{
     slug: 'giordani',
@@ -879,6 +1057,9 @@ function Clientes() {
   }, {
     slug: 'tecnovin',
     nome: 'Tecnovin'
+  }, {
+    slug: 'alumiconte',
+    nome: 'Alumiconte'
   }, {
     slug: 'caderode',
     nome: 'Caderode'
@@ -926,95 +1107,166 @@ function Clientes() {
     nome: 'Control Tech'
   }];
   const logosLoop = [...logos, ...logos];
-  return React.createElement("section", {
+  const maskRef = React.useRef(null);
+  const trackRef = React.useRef(null);
+  React.useEffect(() => {
+    const mask = maskRef.current;
+    const track = trackRef.current;
+    if (!mask || !track) return;
+    const items = Array.from(track.querySelectorAll('.logo-item'));
+    const STEPS = [[0, 1.20, 6]];
+    const DRAG_SENS = 0.275;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const AUTO = reduce ? 0 : 0.4;
+    let offset = 0, velocity = 0, half = 0;
+    let dragging = false, inBand = false;
+    let startX = 0, startOffset = 0, lastX = 0, raf = 0;
+    const measure = () => { half = track.scrollWidth / 2; };
+    const resetScale = () => items.forEach((it) => { it.style.transform = 'scale(1)'; it.style.zIndex = ''; it.classList.remove('is-active'); });
+    const scaleAround = (item) => {
+      resetScale();
+      item.classList.add('is-active');
+      const idx = items.indexOf(item);
+      STEPS.forEach(([d, s, z]) => {
+        [idx - d, idx + d].forEach((i) => {
+          if (i < 0 || i >= items.length) return;
+          items[i].style.transform = `scale(${s})`;
+          items[i].style.zIndex = z;
+        });
+      });
+    };
+    const render = () => {
+      if (half > 0) { while (offset <= -half) offset += half; while (offset > 0) offset -= half; }
+      track.style.transform = `translate3d(${offset.toFixed(2)}px,0,0)`;
+    };
+    const tick = () => {
+      if (dragging) {} else if (Math.abs(velocity) > 0.15) { offset += velocity; velocity *= 0.93; } else { velocity = 0; if (!inBand) offset -= AUTO; }
+      render();
+      raf = requestAnimationFrame(tick);
+    };
+    const enterHandlers = items.map((it) => {
+      const h = () => { if (!dragging) scaleAround(it); };
+      it.addEventListener('mouseenter', h);
+      return [it, h];
+    });
+    const onLeave = () => { inBand = false; resetScale(); };
+    const onMove = (e) => {
+      const r = track.getBoundingClientRect();
+      const now = e.clientY >= r.top && e.clientY <= r.bottom;
+      if (inBand && !now) resetScale();
+      inBand = now;
+      if (!dragging) return;
+      offset = startOffset + (e.clientX - startX) * DRAG_SENS;
+      velocity = (e.clientX - lastX) * DRAG_SENS;
+      lastX = e.clientX;
+      render();
+    };
+    const onDown = (e) => {
+      e.preventDefault();
+      dragging = true; mask.classList.add('dragging'); resetScale();
+      startX = e.clientX; startOffset = offset; lastX = e.clientX; velocity = 0;
+      mask.setPointerCapture(e.pointerId);
+    };
+    const onUp = () => { dragging = false; mask.classList.remove('dragging'); };
+    const noDrag = (e) => e.preventDefault();
+    mask.addEventListener('pointerleave', onLeave);
+    mask.addEventListener('pointermove', onMove);
+    mask.addEventListener('pointerdown', onDown);
+    mask.addEventListener('pointerup', onUp);
+    mask.addEventListener('pointercancel', onUp);
+    mask.addEventListener('dragstart', noDrag);
+    mask.addEventListener('selectstart', noDrag);
+    track.querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', measure, { once: true }); });
+    window.addEventListener('load', measure);
+    window.addEventListener('resize', measure);
+    measure();
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      enterHandlers.forEach(([it, h]) => it.removeEventListener('mouseenter', h));
+      mask.removeEventListener('pointerleave', onLeave);
+      mask.removeEventListener('pointermove', onMove);
+      mask.removeEventListener('pointerdown', onDown);
+      mask.removeEventListener('pointerup', onUp);
+      mask.removeEventListener('pointercancel', onUp);
+      mask.removeEventListener('dragstart', noDrag);
+      mask.removeEventListener('selectstart', noDrag);
+      window.removeEventListener('load', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  return React.createElement("div", {
+    id: "clientes",
     style: {
-      padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 56px)',
-      borderTop: `1px solid ${tokens.rule}`,
-      borderBottom: `1px solid ${tokens.rule}`,
-      background: tokens.card,
-      fontFamily: tokens.sans,
-      overflow: 'hidden'
+      marginTop: '40px',
+      fontFamily: tokens.sans
     }
   }, React.createElement("style", null, `
-        @keyframes logosScroll {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
+        .logos-mask {
+          position: relative;
+          overflow: hidden;
+          cursor: grab;
+          touch-action: none;
+          padding: 28px 0;
+          -webkit-user-select: none;
+          user-select: none;
+          -webkit-touch-callout: none;
         }
+        .logos-mask.dragging { cursor: grabbing; }
+        .logos-mask::before, .logos-mask::after {
+          content: "";
+          position: absolute;
+          top: 0; bottom: 0;
+          width: 60px;
+          z-index: 2;
+          pointer-events: none;
+        }
+        .logos-mask::before { left: 0;  background: linear-gradient(90deg, ${tokens.paper}, rgba(250,250,247,0)); }
+        .logos-mask::after  { right: 0; background: linear-gradient(270deg, ${tokens.paper}, rgba(250,250,247,0)); }
         .logos-track {
           display: flex;
-          gap: 64px;
+          gap: clamp(40px, 5vw, 72px);
           align-items: center;
           width: max-content;
-          animation: logosScroll 70s linear infinite;
-        }
-        .logos-mask:hover .logos-track {
-          animation-play-state: paused;
+          will-change: transform;
         }
         .logo-item {
           flex-shrink: 0;
-          height: 64px;
+          height: 54px;
           display: flex;
           align-items: center;
           justify-content: center;
-          opacity: 0.55;
-          filter: grayscale(100%);
-          transition: opacity .25s ease, filter .25s ease;
-        }
-        .logo-item:hover {
-          opacity: 1;
-          filter: grayscale(0%);
+          transform-origin: center center;
+          transition: transform .96s cubic-bezier(.2,.75,.2,1);
         }
         .logo-item img {
           max-height: 100%;
-          max-width: 160px;
+          max-width: 150px;
           width: auto;
           height: auto;
           display: block;
           object-fit: contain;
+          filter: grayscale(1);
+          opacity: 0.6;
+          transition: filter .5s ease, opacity .5s ease;
+          pointer-events: none;
+          -webkit-user-drag: none;
+          user-select: none;
         }
-        @media (prefers-reduced-motion: reduce) {
-          .logos-track { animation: none; }
-        }
-      `), React.createElement("div", {
+        .logo-item.is-active img { filter: grayscale(0); opacity: 1; }
+      `), React.createElement(Reveal, null, React.createElement("p", {
     style: {
-      display: 'grid',
-      gridTemplateColumns: '280px 1fr',
-      gap: 'clamp(32px, 6vw, 80px)',
-      maxWidth: 1240,
-      margin: '0 auto',
-      alignItems: 'start'
-    }
-  }, React.createElement("div", null, React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: tokens.inkMuted,
-      fontFamily: tokens.mono,
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase'
-    }
-  }, "Conex\xF5es"), React.createElement("p", {
-    style: {
-      fontSize: 'clamp(17px, 4.2vw, 22px)',
-      lineHeight: 1.35,
-      margin: '14px 0 0',
-      color: tokens.ink,
-      letterSpacing: '-0.01em',
-      overflowWrap: 'break-word'
-    }
-  }, "Qualquer sistema. Qualquer fonte.", ' ', React.createElement("span", {
-    style: {
+      margin: '0 0 clamp(24px, 3.5vw, 36px)',
+      fontSize: 19,
+      lineHeight: 1.55,
       color: tokens.inkSoft
     }
-  }, "Garimpamos o dado onde ele estiver."))), React.createElement("div", null, React.createElement("div", {
+  }, "Empresas que confiam em nosso trabalho:")), React.createElement("div", {
     className: "logos-mask",
-    style: {
-      position: 'relative',
-      overflow: 'hidden',
-      WebkitMaskImage: `linear-gradient(90deg, transparent 0, black 60px, black calc(100% - 60px), transparent 100%)`,
-      maskImage: `linear-gradient(90deg, transparent 0, black 60px, black calc(100% - 60px), transparent 100%)`
-    }
+    ref: maskRef
   }, React.createElement("div", {
-    className: "logos-track"
+    className: "logos-track",
+    ref: trackRef
   }, logosLoop.map((logo, i) => React.createElement("div", {
     key: `${logo.slug}-${i}`,
     className: "logo-item",
@@ -1022,13 +1274,31 @@ function Clientes() {
   }, React.createElement("img", {
     src: `site/img/clientes/logo-${logo.slug}.png`,
     alt: logo.nome
-  }))))))));
+  }))))));
 }
 function Manifesto() {
+  const kpis = [{
+    number: 100,
+    suffix: '+',
+    label: 'Clientes atendidos'
+  }, {
+    number: 30,
+    suffix: '+',
+    label: 'Sistemas integrados'
+  }];
+  const strong = t => React.createElement("strong", {
+    style: {
+      fontWeight: 600,
+      color: tokens.ink
+    }
+  }, t);
   return React.createElement("section", {
     id: "sobre",
     style: {
       padding: 'clamp(96px, 14vw, 160px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 140px)',
+      background: tokens.paper,
+      borderTop: `1px solid ${tokens.rule}`,
+      borderBottom: `1px solid ${tokens.rule}`,
       fontFamily: tokens.sans
     }
   }, React.createElement("div", {
@@ -1071,28 +1341,69 @@ function Manifesto() {
       textUnderlineOffset: 8
     }
   }, "resultados"), ".")), React.createElement(Reveal, {
-    delay: 260
+    delay: 200
   }, React.createElement("div", {
     style: {
       marginTop: 'clamp(40px, 6vw, 64px)',
+      position: 'relative'
+    }
+  }, React.createElement(HeroMockup, null))), React.createElement(Reveal, {
+    delay: 280
+  }, React.createElement("div", {
+    className: "sobre-grid",
+    style: {
+      marginTop: 'clamp(40px, 6vw, 64px)',
       display: 'grid',
-      gridTemplateColumns: 'repeat(3, 1fr)',
-      gap: 'clamp(12px, 3vw, 48px)',
-      borderTop: `1px solid ${tokens.rule}`,
-      paddingTop: 'clamp(24px, 4vw, 40px)'
+      gridTemplateColumns: '1.5fr 1fr',
+      gap: 'clamp(32px, 6vw, 80px)',
+      alignItems: 'start'
+    }
+  }, React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 20,
+      maxWidth: 660
+    }
+  }, React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 19,
+      lineHeight: 1.55,
+      color: tokens.inkSoft
+    }
+  }, "Desde 2019, atuamos como parceira estrat\xE9gica no desenvolvimento de solu\xE7\xF5es em ", strong('Business Intelligence'), ", com o prop\xF3sito de ", strong('transformar dados em intelig\xEAncia de neg\xF3cios'), "."), React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 19,
+      lineHeight: 1.55,
+      color: tokens.inkSoft
+    }
+  }, "Nosso trabalho apoia a tomada de decis\xE3o, proporciona uma gest\xE3o mais \xE1gil, aumenta a efici\xEAncia operacional, otimiza recursos e fortalece a competitividade das organiza\xE7\xF5es."), React.createElement("p", {
+    style: {
+      margin: 0,
+      fontSize: 19,
+      lineHeight: 1.55,
+      color: tokens.inkSoft
+    }
+  }, "Contamos com uma equipe especializada que desenvolve projetos personalizados para transformar dados em ", strong('insights estrat\xE9gicos'), " e entregar ", strong('resultados concretos'), ".")), React.createElement("div", {
+    className: "sobre-kpis",
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 'clamp(22px, 3vw, 34px)'
+    }
+  }, kpis.map(k => React.createElement("div", {
+    key: k.label,
+    style: {
+      paddingLeft: 18,
+      borderLeft: `3px solid ${tokens.accent}`
     }
   }, React.createElement(Stat, {
-    number: 100,
-    suffix: "+",
-    label: "Clientes atendidos"
-  }), React.createElement(Stat, {
-    number: 25,
-    suffix: "+",
-    label: "Sistemas integrados"
-  }), React.createElement(Stat, {
-    number: 2019,
-    label: "Atuamos desde"
-  })))));
+    number: k.number,
+    suffix: k.suffix,
+    label: k.label
+  })))))), React.createElement(Clientes, null)));
 }
 function Stat({
   number,
@@ -1145,7 +1456,7 @@ function Diferenciais() {
     id: "diferenciais",
     style: {
       padding: 'clamp(80px, 12vw, 120px) clamp(20px, 5vw, 56px)',
-      background: tokens.card,
+      background: tokens.paper,
       borderTop: `1px solid ${tokens.rule}`,
       borderBottom: `1px solid ${tokens.rule}`,
       fontFamily: tokens.sans
@@ -1222,7 +1533,7 @@ function DiffCard({
       padding: 'clamp(32px, 5vw, 48px) clamp(24px, 4vw, 40px) clamp(28px, 5vw, 44px)',
       borderRight: `1px solid ${tokens.rule}`,
       borderBottom: `1px solid ${tokens.rule}`,
-      background: hover ? tokens.paper : tokens.card,
+      background: hover ? tokens.card : tokens.paper,
       transition: 'background .2s',
       position: 'relative',
       minHeight: 380,
@@ -1297,6 +1608,7 @@ function Metodologia() {
     id: "metodologia",
     style: {
       padding: 'clamp(96px, 14vw, 160px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 140px)',
+      background: tokens.card,
       fontFamily: tokens.sans
     }
   }, React.createElement("div", {
@@ -1343,118 +1655,6 @@ function Metodologia() {
     last: i === steps.length - 1,
     delay: i * 60
   }))))));
-}
-function FlowDiagram({
-  steps
-}) {
-  const [active, setActive] = React.useState(null);
-  return React.createElement("div", {
-    style: {
-      marginTop: 64,
-      padding: '56px 40px 40px',
-      background: tokens.card,
-      border: `1px solid ${tokens.rule}`,
-      borderRadius: 16,
-      position: 'relative'
-    }
-  }, React.createElement("div", {
-    style: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(5, 1fr)',
-      gap: 0,
-      position: 'relative'
-    }
-  }, React.createElement("svg", {
-    style: {
-      position: 'absolute',
-      top: 36,
-      left: '10%',
-      right: '10%',
-      width: '80%',
-      height: 4,
-      pointerEvents: 'none'
-    },
-    viewBox: "0 0 1000 4",
-    preserveAspectRatio: "none"
-  }, React.createElement("line", {
-    x1: "0",
-    y1: "2",
-    x2: "1000",
-    y2: "2",
-    stroke: tokens.rule,
-    strokeWidth: "2",
-    strokeDasharray: "4 6"
-  })), steps.map((s, i) => React.createElement("div", {
-    key: s.n,
-    onMouseEnter: () => setActive(i),
-    onMouseLeave: () => setActive(null),
-    style: {
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      cursor: 'default',
-      position: 'relative'
-    }
-  }, React.createElement("div", {
-    style: {
-      width: 72,
-      height: 72,
-      borderRadius: 999,
-      background: active === i ? tokens.primary : tokens.paper,
-      border: `1px solid ${active === i ? tokens.primary : tokens.rule}`,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      transition: 'all .25s',
-      transform: active === i ? 'scale(1.08)' : 'scale(1)',
-      boxShadow: active === i ? `0 8px 24px ${tokens.primary}30` : 'none',
-      position: 'relative',
-      zIndex: 2
-    }
-  }, React.createElement(FlowIcon, {
-    name: s.icon,
-    color: active === i ? '#fff' : tokens.primary,
-    size: 32
-  })), React.createElement("div", {
-    style: {
-      fontFamily: tokens.mono,
-      fontSize: 11,
-      color: tokens.inkMuted,
-      marginTop: 16,
-      letterSpacing: '0.06em'
-    }
-  }, "STEP / ", s.n), React.createElement("div", {
-    style: {
-      fontSize: 16,
-      fontWeight: 500,
-      color: tokens.ink,
-      marginTop: 4,
-      letterSpacing: '-0.01em',
-      transition: 'color .2s',
-      textAlign: 'center'
-    }
-  }, s.title)))), React.createElement("div", {
-    style: {
-      position: 'absolute',
-      top: 72,
-      left: 0,
-      right: 0,
-      display: 'flex',
-      justifyContent: 'space-around',
-      pointerEvents: 'none'
-    }
-  }, [0, 1, 2, 3].map(i => React.createElement("span", {
-    key: i,
-    style: {
-      width: 0,
-      height: 0,
-      borderTop: '5px solid transparent',
-      borderBottom: '5px solid transparent',
-      borderLeft: `7px solid ${tokens.accent}`,
-      marginLeft: `${20 * (i + 1)}%`,
-      opacity: 0.6
-    }
-  }))));
 }
 function FlowIcon({
   name,
@@ -2085,14 +2285,14 @@ function Contato() {
       color: tokens.ink,
       maxWidth: 1200
     }
-  }, "Conta o problema.", React.createElement("br", null), React.createElement("span", {
+  }, "Conta o problema.", React.createElement("br", null), "A gente responde", ' ', React.createElement("span", {
     style: {
       fontFamily: tokens.serif,
       fontStyle: 'italic',
       fontWeight: 500,
       color: tokens.primary
     }
-  }, "A gente responde"), ' ', "r\xE1pido.")), React.createElement("div", {
+  }, "r\xE1pido"), ".")), React.createElement("div", {
     style: {
       marginTop: 'clamp(48px, 8vw, 80px)',
       display: 'grid',
@@ -2496,22 +2696,22 @@ function Home() {
       color: tokens.ink,
       fontFamily: tokens.sans,
       minHeight: '100vh',
-      overflowX: 'hidden',
+      overflowX: 'clip',
       position: 'relative'
     }
-  }, React.createElement(Nav, null), React.createElement(Hero, null), React.createElement(Clientes, null), React.createElement(Manifesto, null), React.createElement(Diferenciais, null), React.createElement(Metodologia, null), React.createElement(Beneficios, null), React.createElement(Segmentos, null), React.createElement(Contato, null), React.createElement(Footer, null));
+  }, React.createElement(Nav, null), React.createElement(Hero, null), React.createElement(Manifesto, null), React.createElement(Conexoes, null), React.createElement(Diferenciais, null), React.createElement(Metodologia, null), React.createElement(Beneficios, null), React.createElement(Segmentos, null), React.createElement(Contato, null), React.createElement(Footer, null));
 }
 Object.assign(window, {
   Home,
   Hero,
   HeroMockup,
+  Conexoes,
   Clientes,
   Manifesto,
   Stat,
   Diferenciais,
   DiffCard,
   Metodologia,
-  FlowDiagram,
   FlowIcon,
   Step,
   Beneficios,
@@ -2534,7 +2734,6 @@ const PROJETOS = [{
   descricao: 'Acompanhamento orçado vs. realizado por centro de custo, análise vertical e horizontal do DRE, e indicadores contábeis com benchmarks setoriais.',
   metricas: ['DRE comparativa', 'Variações orçadas', 'Margens por linha', 'Liquidez & solvência'],
   embedKey: 'eyJrIjoiM2QxYTk3OWUtMjAwZS00MzQ1LWJlOGYtYzc2ZmNjN2VlMGQ3IiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'stackedBars'
 }, {
   num: '02',
   categoria: 'Indicadores',
@@ -2542,7 +2741,6 @@ const PROJETOS = [{
   descricao: 'Headcount, turnover, absenteísmo, horas extras e folha por área. Recortes por liderança, faixa salarial e tempo de casa.',
   metricas: ['Turnover & retenção', 'Folha por área', 'Absenteísmo', 'Curva salarial'],
   embedKey: 'eyJrIjoiODk3MGM0NGUtZTM2My00MjJmLWIxZTktMGIwY2I3NjA2NzkyIiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'donutBars'
 }, {
   num: '03',
   categoria: 'Indicadores',
@@ -2550,7 +2748,6 @@ const PROJETOS = [{
   descricao: 'Funil de vendas, ranking de vendedores, mix de produtos e elasticidade de preço. Visão por região, canal e ciclo de compra.',
   metricas: ['Funil & conversão', 'Ranking vendedores', 'Mix de produtos', 'Sazonalidade'],
   embedKey: 'eyJrIjoiODc1ZDdhOWEtNDRkZC00NzhjLWJmZDctYjE2ZGY5Y2VlNDk1IiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'ascendingBars'
 }, {
   num: '04',
   categoria: 'Indicadores',
@@ -2558,7 +2755,6 @@ const PROJETOS = [{
   descricao: 'Giro, cobertura, ruptura e curva ABC. Sugestão de compra cruzando consumo histórico com lead-time real do fornecedor.',
   metricas: ['Curva ABC', 'Giro & cobertura', 'Ruptura', 'Lead-time'],
   embedKey: 'eyJrIjoiNDhmZWMxMzYtOGU3Ni00YjkyLWExNTAtY2I5YWNiZmVmOTU2IiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'gridDots'
 }, {
   num: '05',
   categoria: 'Simuladores',
@@ -2566,7 +2762,6 @@ const PROJETOS = [{
   descricao: 'Simulador interativo de break-even por linha de produto. Ajuste custos fixos, variáveis e preço médio e veja o ponto em que a operação se paga.',
   metricas: ['Custos fixos vs. variáveis', 'Margem de contribuição', 'Break-even por linha'],
   embedKey: 'eyJrIjoiYmFkNDlhNWUtNjJjYy00NDZkLWIzYzgtOGRiMDkyOTkwOTlkIiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'crossLines'
 }, {
   num: '06',
   categoria: 'Simuladores',
@@ -2574,7 +2769,6 @@ const PROJETOS = [{
   descricao: 'Forma o preço de venda partindo do custo, com impostos, comissões, frete e margem desejada. Compara cenários lado a lado.',
   metricas: ['Markup', 'Composição tributária', 'Cenários A/B'],
   embedKey: 'eyJrIjoiMWQ1MTYyOGUtM2Y5OS00YjQ3LTg0MjgtN2Y0ZjBhOWUzM2Y5IiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'calc'
 }, {
   num: '07',
   categoria: 'Pesquisas',
@@ -2582,278 +2776,8 @@ const PROJETOS = [{
   descricao: 'Painel exploratório com séries econômicas, demográficas e setoriais do IBGE e demais fontes públicas. Útil para contextualizar plano de negócio.',
   metricas: ['Séries IBGE', 'PIB por setor', 'Demografia', 'Mercado de trabalho'],
   embedKey: 'eyJrIjoiYzZhMzVkZjYtYjliMy00ZTE1LTlkYTUtMjFiYWM0NWQ4Njk0IiwidCI6IjM3YWM2ZDUwLWJlM2YtNGQ3Yy1iMTYyLTUxMDAwMGUwMzljNiJ9',
-  visual: 'scatter'
 }];
-function ProjetoVisual({
-  kind,
-  color,
-  accent
-}) {
-  const p = color || '#3374BB';
-  const a = accent || '#97C93B';
-  if (kind === 'stackedBars') {
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, [10, 35, 60, 85, 110, 135, 160, 185].map((x, i) => React.createElement("g", {
-      key: i
-    }, React.createElement("rect", {
-      x: x,
-      y: 50 - i * 2,
-      width: "14",
-      height: 20 + i * 2,
-      fill: p,
-      opacity: "0.85"
-    }), React.createElement("rect", {
-      x: x,
-      y: 70 - i * 1.5,
-      width: "14",
-      height: 15 + i * 1.5,
-      fill: a,
-      opacity: "0.7"
-    }))));
-  }
-  if (kind === 'donutBars') {
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, React.createElement("circle", {
-      cx: "45",
-      cy: "45",
-      r: "32",
-      fill: "none",
-      stroke: p,
-      strokeOpacity: "0.18",
-      strokeWidth: "10"
-    }), React.createElement("circle", {
-      cx: "45",
-      cy: "45",
-      r: "32",
-      fill: "none",
-      stroke: p,
-      strokeWidth: "10",
-      strokeDasharray: "120 80",
-      strokeDashoffset: "-20",
-      transform: "rotate(-90 45 45)"
-    }), React.createElement("circle", {
-      cx: "45",
-      cy: "45",
-      r: "32",
-      fill: "none",
-      stroke: a,
-      strokeWidth: "10",
-      strokeDasharray: "42 158",
-      strokeDashoffset: "-140",
-      transform: "rotate(-90 45 45)"
-    }), [100, 120, 140, 160, 180].map((x, i) => React.createElement("rect", {
-      key: i,
-      x: x,
-      y: 75 - (i + 1) * 10,
-      width: "12",
-      height: (i + 1) * 10,
-      fill: p,
-      opacity: 0.3 + i * 0.15
-    })));
-  }
-  if (kind === 'ascendingBars') {
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, React.createElement("path", {
-      d: "M5,75 Q40,68 80,52 T160,18 L195,10",
-      fill: "none",
-      stroke: p,
-      strokeWidth: "2"
-    }), [20, 50, 80, 110, 140, 170].map((x, i) => React.createElement("rect", {
-      key: i,
-      x: x,
-      y: 80 - (i + 1) * 9,
-      width: "18",
-      height: (i + 1) * 9,
-      fill: i === 5 ? a : p,
-      opacity: i === 5 ? 0.9 : 0.18 + i * 0.08,
-      rx: "1"
-    })));
-  }
-  if (kind === 'gridDots') {
-    const cells = [];
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) {
-      const filled = (r * 12 + c * 3) % 7 < 3;
-      const hot = r === 2 && c === 7;
-      cells.push(React.createElement("rect", {
-        key: `${r}-${c}`,
-        x: 5 + c * 16,
-        y: 5 + r * 16,
-        width: "11",
-        height: "11",
-        fill: hot ? a : filled ? p : 'currentColor',
-        fillOpacity: hot ? 1 : filled ? 0.7 : 0.06,
-        rx: "1"
-      }));
-    }
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, cells);
-  }
-  if (kind === 'crossLines') {
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, React.createElement("line", {
-      x1: "10",
-      y1: "20",
-      x2: "190",
-      y2: "75",
-      stroke: p,
-      strokeWidth: "2"
-    }), React.createElement("line", {
-      x1: "10",
-      y1: "80",
-      x2: "190",
-      y2: "15",
-      stroke: a,
-      strokeWidth: "2"
-    }), React.createElement("circle", {
-      cx: "100",
-      cy: "47",
-      r: "6",
-      fill: p
-    }), React.createElement("circle", {
-      cx: "100",
-      cy: "47",
-      r: "14",
-      fill: "none",
-      stroke: p,
-      strokeOpacity: "0.3",
-      strokeWidth: "1.5"
-    }), React.createElement("text", {
-      x: "115",
-      y: "50",
-      fontFamily: "Geist Mono, monospace",
-      fontSize: "9",
-      fill: p,
-      opacity: "0.8"
-    }, "break-even"));
-  }
-  if (kind === 'calc') {
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, React.createElement("rect", {
-      x: "10",
-      y: "65",
-      width: "180",
-      height: "14",
-      fill: p,
-      opacity: "0.85",
-      rx: "1"
-    }), React.createElement("rect", {
-      x: "10",
-      y: "48",
-      width: "120",
-      height: "14",
-      fill: p,
-      opacity: "0.55",
-      rx: "1"
-    }), React.createElement("rect", {
-      x: "10",
-      y: "31",
-      width: "80",
-      height: "14",
-      fill: p,
-      opacity: "0.3",
-      rx: "1"
-    }), React.createElement("rect", {
-      x: "10",
-      y: "14",
-      width: "180",
-      height: "14",
-      fill: a,
-      opacity: "0.85",
-      rx: "1"
-    }), React.createElement("text", {
-      x: "195",
-      y: "76",
-      textAnchor: "end",
-      fontFamily: "Geist Mono, monospace",
-      fontSize: "8",
-      fill: "#fff"
-    }, "custo"), React.createElement("text", {
-      x: "195",
-      y: "59",
-      textAnchor: "end",
-      fontFamily: "Geist Mono, monospace",
-      fontSize: "8",
-      fill: "#fff"
-    }, "impostos"), React.createElement("text", {
-      x: "195",
-      y: "42",
-      textAnchor: "end",
-      fontFamily: "Geist Mono, monospace",
-      fontSize: "8",
-      fill: p
-    }, "comiss\xE3o"), React.createElement("text", {
-      x: "195",
-      y: "25",
-      textAnchor: "end",
-      fontFamily: "Geist Mono, monospace",
-      fontSize: "8",
-      fill: "#1F4F87"
-    }, "pre\xE7o final"));
-  }
-  if (kind === 'scatter') {
-    const pts = [];
-    for (let i = 0; i < 60; i++) {
-      const x = 10 + i * 37 % 180;
-      const y = 10 + (i * 13 + 7) % 70;
-      const r = 1.5 + i % 4 * 0.8;
-      pts.push(React.createElement("circle", {
-        key: i,
-        cx: x,
-        cy: y,
-        r: r,
-        fill: i % 9 === 0 ? a : p,
-        fillOpacity: i % 9 === 0 ? 0.9 : 0.25 + i % 5 * 0.1
-      }));
-    }
-    return React.createElement("svg", {
-      viewBox: "0 0 200 90",
-      style: {
-        width: '100%',
-        height: '100%'
-      },
-      preserveAspectRatio: "xMidYMid meet"
-    }, pts);
-  }
-  return null;
-}
 window.PROJETOS = PROJETOS;
-window.ProjetoVisual = ProjetoVisual;
 
 // ─── site/projetos.jsx ─────────────────────────────────────
 const projStyles = {
@@ -2902,7 +2826,7 @@ function ProjetosHero() {
   }, React.createElement("h1", {
     style: {
       margin: 0,
-      fontSize: 'clamp(36px, 5.6vw, 88px)',
+      fontSize: 'clamp(64px, 6.5vw, 88px)',
       lineHeight: 1,
       letterSpacing: '-0.04em',
       fontWeight: 500,
@@ -2916,74 +2840,6 @@ function ProjetosHero() {
       fontWeight: 500
     }
   }, "interativas"), ". Pode clicar.")));
-}
-function ProjetoCard({
-  projeto,
-  density,
-  idx
-}) {
-  return React.createElement("article", {
-    id: `p-${projeto.num}`,
-    style: {
-      padding: density === 'compact' ? '40px 0 24px' : '64px 0 32px',
-      borderTop: idx === 0 ? 'none' : `1px solid ${tokens.rule}`,
-      fontFamily: tokens.sans
-    }
-  }, React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'baseline',
-      justifyContent: 'space-between',
-      gap: 24,
-      marginBottom: 20,
-      flexWrap: 'wrap'
-    }
-  }, React.createElement("h2", {
-    style: {
-      margin: 0,
-      fontSize: 'clamp(32px, 3.2vw, 48px)',
-      lineHeight: 1.05,
-      letterSpacing: '-0.03em',
-      fontWeight: 500,
-      color: tokens.ink
-    }
-  }, projeto.titulo), React.createElement("a", {
-    href: projStyles.embedBase + projeto.embedKey,
-    target: "_blank",
-    rel: "noopener noreferrer",
-    style: {
-      fontSize: 13,
-      color: tokens.inkSoft,
-      textDecoration: 'none',
-      transition: 'color .15s',
-      whiteSpace: 'nowrap'
-    },
-    onMouseEnter: e => e.currentTarget.style.color = tokens.ink,
-    onMouseLeave: e => e.currentTarget.style.color = tokens.inkSoft
-  }, "Tela cheia \u2197")), React.createElement(ProjetoCover, {
-    projeto: projeto,
-    height: density === 'compact' ? 460 : 580
-  }));
-}
-function ProjetosGallery({
-  density
-}) {
-  return React.createElement("section", {
-    style: {
-      padding: 'clamp(16px, 3vw, 24px) clamp(20px, 5vw, 56px) clamp(64px, 10vw, 80px)',
-      fontFamily: tokens.sans
-    }
-  }, React.createElement("div", {
-    style: {
-      maxWidth: 1240,
-      margin: '0 auto'
-    }
-  }, PROJETOS.map((p, i) => React.createElement(ProjetoCard, {
-    key: p.num,
-    projeto: p,
-    idx: i,
-    density: density
-  }))));
 }
 function ProjetosStack({
   density

@@ -1,6 +1,7 @@
 // Página principal (home) — todas as seções + wrapper Home.
-// Composto na ordem: Hero → Clientes → Manifesto → Diferenciais →
-// Metodologia → Benefícios → Segmentos → Contato.
+// Composto na ordem: Hero → Manifesto (Sobre nós) → Clientes → Conexões →
+// Diferenciais → Metodologia → Benefícios → Segmentos → Contato.
+// Ritmo de cor: paper → card → paper → card → paper → card → ink → paper → card.
 
 // ─── HERO ────────────────────────────────────────────────────────
 function Hero() {
@@ -9,6 +10,7 @@ function Hero() {
       padding: 'clamp(40px, 6vw, 64px) clamp(20px, 5vw, 56px) clamp(72px, 12vw, 120px)',
       position: 'relative',
       overflow: 'hidden',
+      background: tokens.card,
       fontFamily: tokens.sans
     }}>
       {/* Grid de fundo discreto */}
@@ -28,34 +30,56 @@ function Hero() {
           from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .hero-line-mask { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-        .hero-line-mask > span {
+        .hero-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+        .hero-word > span {
           display: inline-block;
           transform: translateY(110%);
           animation: heroLineUp 1.1s cubic-bezier(.2,.8,.2,1) forwards;
         }
-        .hero-line-mask:nth-child(1) > span { animation-delay: .15s; }
-        .hero-line-mask:nth-child(2) > span { animation-delay: .3s; }
-        .hero-line-mask:nth-child(3) > span { animation-delay: .45s; }
         .hero-fade { opacity: 0; animation: heroFadeUp 1s .9s forwards; }
+        .hero-br { display: none; }
+        @media (min-width: 769px) { .hero-br { display: inline; } }
+
+        .projetos-cta {
+          background: ${tokens.primary};
+          color: #fff;
+          border: none;
+          transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background .2s;
+        }
+
+        @keyframes cueBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+        .hero-scroll-cue { animation: cueBob 1.6s ease-in-out infinite; }
+        .hero-scroll-cue svg:nth-child(2) { margin-top: -5px; opacity: .5; }
       `}</style>
 
       <div style={{ maxWidth: 1240, margin: '0 auto', position: 'relative' }}>
         <h1 style={{
           margin: 0,
-          fontSize: 'clamp(40px, 8vw, 132px)',
+          fontSize: 'clamp(64px, 8.5vw, 132px)',
           lineHeight: 0.92,
           letterSpacing: '-0.04em',
           fontWeight: 500,
           color: tokens.ink
         }}>
-          <span className="hero-line-mask"><span>Inteligência de dados</span></span>
-          <span className="hero-line-mask"><span>com{' '}
-            <span style={{ fontFamily: tokens.serif, fontStyle: 'italic', color: tokens.primary, fontWeight: 500 }}>
-              experiência
-            </span>
-          </span></span>
-          <span className="hero-line-mask"><span>de negócio.</span></span>
+          {[
+            { t: 'Inteligência' },
+            { t: 'de' },
+            { t: 'dados', br: true },
+            { t: 'com' },
+            { t: 'experiência', italic: true, br: true },
+            { t: 'de' },
+            { t: 'negócio.' },
+          ].map((w, i) => (
+            <React.Fragment key={i}>
+              <span className="hero-word">
+                <span style={{
+                  animationDelay: `${0.15 + i * 0.09}s`,
+                  ...(w.italic ? { fontFamily: tokens.serif, fontStyle: 'italic', color: tokens.primary, fontWeight: 500 } : {})
+                }}>{w.t}</span>
+              </span>{' '}
+              {w.br && <br className="hero-br" />}
+            </React.Fragment>
+          ))}
         </h1>
 
         <div className="hero-fade" style={{
@@ -66,7 +90,7 @@ function Hero() {
           alignItems: 'end'
         }}>
           <p style={{
-            fontSize: 22, lineHeight: 1.4, color: tokens.inkSoft,
+            fontSize: 'clamp(15px, 3.8vw, 22px)', lineHeight: 1.45, color: tokens.inkSoft,
             maxWidth: 620, margin: 0, letterSpacing: '-0.005em'
           }}>
             Traduzimos a regra do seu negócio em dashboards e indicadores que apoiam decisão.
@@ -74,37 +98,36 @@ function Hero() {
             Sem projetos longos, em pequenas entregas constantes.
           </p>
           <div style={{ display: 'flex', gap: 12 }}>
-            <a href="#contato" style={{
-              fontSize: 15, fontWeight: 500,
-              padding: '14px 22px', borderRadius: 999,
-              background: tokens.primary, color: '#fff',
-              textDecoration: 'none',
-              transition: 'transform .2s, box-shadow .2s',
-              boxShadow: '0 1px 0 rgba(0,0,0,.04)'
+            <a href="projetos.html" className="projetos-cta" style={{
+              fontSize: 17, fontWeight: 500,
+              padding: '17px 30px', borderRadius: 999,
+              textDecoration: 'none'
             }}
-            onMouseEnter={(e) => {e.currentTarget.style.transform = 'translateY(-2px)';e.currentTarget.style.boxShadow = `0 8px 24px ${tokens.primary}40`;}}
-            onMouseLeave={(e) => {e.currentTarget.style.transform = 'translateY(0)';e.currentTarget.style.boxShadow = '0 1px 0 rgba(0,0,0,.04)';}}>
-              Começar um projeto</a>
-            <a href="#metodologia" style={{
-              fontSize: 15, fontWeight: 500,
-              padding: '14px 22px', borderRadius: 999,
+            onMouseEnter={(e) => {e.currentTarget.style.transform = 'translateY(-4px)';e.currentTarget.style.boxShadow = '0 14px 28px -10px rgba(51,116,187,.55)';e.currentTarget.style.background = tokens.primaryDeep;}}
+            onMouseLeave={(e) => {e.currentTarget.style.transform = 'translateY(0)';e.currentTarget.style.boxShadow = 'none';e.currentTarget.style.background = tokens.primary;}}>
+              Nossos projetos</a>
+            <a href="#contato" style={{
+              fontSize: 17, fontWeight: 500,
+              padding: '17px 30px', borderRadius: 999,
               background: 'transparent', color: tokens.ink,
               textDecoration: 'none',
               border: `1px solid ${tokens.rule}`,
-              transition: 'background .15s, border-color .15s'
+              transition: 'transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background .15s, border-color .15s'
             }}
-            onMouseEnter={(e) => {e.currentTarget.style.background = tokens.card;e.currentTarget.style.borderColor = 'rgba(14,17,22,.2)';}}
-            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.borderColor = tokens.rule;}}>
-              Como trabalhamos</a>
+            onMouseEnter={(e) => {e.currentTarget.style.transform = 'translateY(-4px)';e.currentTarget.style.background = tokens.card;e.currentTarget.style.borderColor = 'rgba(14,17,22,.28)';e.currentTarget.style.boxShadow = '0 14px 28px -12px rgba(14,17,22,.28)';}}
+            onMouseLeave={(e) => {e.currentTarget.style.transform = 'translateY(0)';e.currentTarget.style.background = 'transparent';e.currentTarget.style.borderColor = tokens.rule;e.currentTarget.style.boxShadow = 'none';}}>
+              Falar com a gente</a>
           </div>
         </div>
 
-        {/* dashboard mockup flutuante */}
-        <Reveal delay={400}>
-          <div style={{ marginTop: 'clamp(56px, 8vw, 96px)', position: 'relative' }}>
-            <HeroMockup />
-          </div>
-        </Reveal>
+        <a href="#sobre" className="hero-scroll-cue" aria-label="Rolar para ver mais" style={{
+          display: 'none', margin: '30px auto 0', width: 'fit-content',
+          flexDirection: 'column', alignItems: 'center', gap: 1,
+          color: tokens.primary, textDecoration: 'none'
+        }}>
+          <svg width="32" height="18" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 3l8 7 8-7" /></svg>
+          <svg width="32" height="18" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 3l8 7 8-7" /></svg>
+        </a>
       </div>
     </section>);
 
@@ -114,7 +137,7 @@ function HeroMockup() {
   // Mockup honesto de dashboard: barras + linha + KPIs
   const bars = [40, 58, 44, 49, 62, 54, 66, 69, 88, 100, 83, 92];
   return (
-    <div style={{
+    <div className="dash-mock" style={{
       background: tokens.card,
       borderRadius: 14,
       border: `1px solid ${tokens.rule}`,
@@ -130,7 +153,7 @@ function HeroMockup() {
       {/* KPI 1 */}
       <div style={{ borderRight: `1px solid ${tokens.rule}`, paddingRight: 24 }}>
         <div style={{ fontSize: 12, color: tokens.inkMuted, fontFamily: tokens.mono, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Receita · YTD</div>
-        <div style={{ fontSize: 42, letterSpacing: '-0.03em', fontWeight: 600, marginTop: 6, color: tokens.ink }}>
+        <div className="dash-kpi-num" style={{ fontSize: 42, letterSpacing: '-0.03em', fontWeight: 600, marginTop: 6, color: tokens.ink }}>
           R$ <CountUp to={48.2} suffix="M" duration={3000} />
         </div>
         <div style={{ display: 'inline-block', fontSize: 13, color: tokens.accent === '#97C93B' ? '#5e8a1f' : tokens.accent, marginTop: 8, fontWeight: 600, background: 'rgba(151,201,59,.16)', padding: '4px 10px', borderRadius: 999 }}>
@@ -146,7 +169,7 @@ function HeroMockup() {
       {/* Bar chart */}
       <div style={{ borderRight: `1px solid ${tokens.rule}`, paddingRight: 24, display: 'flex', flexDirection: 'column' }}>
         <div style={{ fontSize: 12, color: tokens.inkMuted, fontFamily: tokens.mono, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Margem por Mês</div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 130, marginTop: 'auto' }}>
+        <div className="dash-bars" style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 130, marginTop: 'auto' }}>
           {bars.map((h, i) =>
           <div key={i} style={{
             flex: 1,
@@ -190,15 +213,117 @@ function HeroMockup() {
 
 }
 
-// V1 — meio: faixa de prova, manifesto, diferenciais
+// ─── CONEXÕES (sistemas que integramos) ──────────────────────────
+function Conexoes() {
+  // Sistemas que integramos. Todos com logo em site/img/sistemas/logo-<slug>.png.
+  const sistemas = [
+    { nome: 'Senior',          slug: 'senior',      logo: true },
+    { nome: 'Promob',          slug: 'promob',      logo: true },
+    { nome: 'Focco',           slug: 'focco',       logo: true },
+    { nome: 'TOTVS Protheus',  slug: 'protheus',    logo: true },
+    { nome: 'TOTVS Datasul',   slug: 'datasul',     logo: true },
+    { nome: 'Metadados',       slug: 'metadados',   logo: true },
+    { nome: 'Domínio',         slug: 'dominio',     logo: true },
+    { nome: 'JB Software',     slug: 'jb-software', logo: true },
+    { nome: 'Bling',           slug: 'bling',       logo: true },
+    { nome: 'Ahead',           slug: 'ahead',       logo: true },
+    { nome: 'TDS',             slug: 'tds',         logo: true },
+    { nome: 'AT Info',         slug: 'atinfo',      logo: true },
+    { nome: 'Teknisa',         slug: 'teknisa',     logo: true },
+    { nome: 'Decisão',         slug: 'decisao',     logo: true },
+    { nome: 'Softbyte',        slug: 'softbyte',    logo: true },
+    { nome: 'CRM Simples',     slug: 'crm-simples', logo: true },
+    { nome: 'Ploomes',         slug: 'ploomes',     logo: true },
+    { nome: 'Otimizy',         slug: 'otimizy',     logo: true },
+    { nome: 'Movidesk',        slug: 'movidesk',    logo: true },
+    { nome: '+ outros',        slug: 'mais',        mais: true },
+  ];
+
+  return (
+    <section id="conexoes" style={{
+      padding: 'clamp(80px, 12vw, 120px) clamp(20px, 5vw, 56px)',
+      background: tokens.card,
+      borderTop: `1px solid ${tokens.rule}`,
+      borderBottom: `1px solid ${tokens.rule}`,
+      fontFamily: tokens.sans
+    }}>
+      <style>{`
+        .sys-cell { position: relative; transition: background .2s ease; }
+        .sys-cell::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: ${tokens.accent}; transition: width .35s cubic-bezier(.2,.8,.2,1); }
+        .sys-cell:hover { background: ${tokens.paper}; }
+        .sys-cell:hover::after { width: 100%; }
+        .sys-cell img { max-height: 52px; max-width: 78%; width: auto; height: auto; object-fit: contain; transition: transform .25s ease; }
+        .sys-cell:hover img { transform: scale(1.14); }
+        .sys-name { font-family: ${tokens.mono}; font-size: 14px; letter-spacing: -0.01em; color: ${tokens.inkMuted}; text-align: center; transition: color .2s ease; }
+        .sys-cell:hover .sys-name { color: ${tokens.ink}; }
+        .sys-cell--mais::after { display: none; }
+        .sys-mais { font-family: ${tokens.mono}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${tokens.inkMuted}; text-align: center; }
+      `}</style>
+
+      <div style={{ maxWidth: 1240, margin: '0 auto' }}>
+        <Reveal>
+          <div style={{ fontSize: 12, color: tokens.inkMuted, fontFamily: tokens.mono, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            Conexões
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 'clamp(20px, 4vw, 48px)', flexWrap: 'wrap', marginTop: 14 }}>
+            <p style={{ fontSize: 'clamp(17px, 4.2vw, 22px)', lineHeight: 1.35, margin: 0, color: tokens.ink, letterSpacing: '-0.01em', overflowWrap: 'break-word', maxWidth: 640 }}>
+              Qualquer sistema. Qualquer fonte.{' '}
+              <span style={{ color: tokens.inkSoft }}>Garimpamos o dado onde ele estiver.</span>
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal delay={120}>
+          <div className="sys-grid" style={{
+            marginTop: 'clamp(40px, 6vw, 64px)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+            borderTop: `1px solid ${tokens.rule}`,
+            borderLeft: `1px solid ${tokens.rule}`
+          }}>
+            {sistemas.map((s, i) => (
+              <div key={i} className={s.mais ? "sys-cell sys-cell--mais" : "sys-cell"} title={s.nome} style={{
+                borderRight: `1px solid ${tokens.rule}`,
+                borderBottom: `1px solid ${tokens.rule}`,
+                height: 'clamp(96px, 12vw, 124px)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                padding: '16px 20px'
+              }}>
+                {s.mais
+                  ? <span className="sys-mais">+ outros sistemas</span>
+                  : s.logo
+                    ? <img src={`site/img/sistemas/logo-${s.slug}.png`} alt={s.nome} />
+                    : <span className="sys-name">{s.nome}</span>}
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal delay={200}>
+          <div style={{ marginTop: 'clamp(28px, 4vw, 40px)', display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+            <p style={{ margin: 0, fontSize: 'clamp(14px, 3vw, 16px)', lineHeight: 1.4, color: tokens.inkSoft, letterSpacing: '-0.005em' }}>
+              Não achou o seu aqui? Não tem problema,
+            </p>
+            <a href="#contato" style={{ fontSize: 'clamp(14px, 3vw, 16px)', fontWeight: 500, color: tokens.primary, textDecoration: 'none', letterSpacing: '-0.005em', borderBottom: `1px solid ${tokens.primary}`, paddingBottom: 1 }}>
+              fale com a gente
+            </a>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+// V1 — meio: prova social (clientes), manifesto, diferenciais
 
 function Clientes() {
-  // 18 logos em site/img/logos/. Os arquivos têm prefixo "logo-" (ex: logo-chandon.png).
+  // 19 logos em site/img/clientes/. Os arquivos têm prefixo "logo-" (ex: logo-chandon.png).
   // Pra adicionar/remover/reordenar: edite só este array.
   const logos = [
     { slug: 'giordani',      nome: 'Giordani Turismo' },
     { slug: 'chandon',       nome: 'Chandon' },
     { slug: 'tecnovin',      nome: 'Tecnovin' },
+    { slug: 'alumiconte',    nome: 'Alumiconte' },
     { slug: 'caderode',      nome: 'Caderode' },
     { slug: 'robopac',       nome: 'Robopac' },
     { slug: 'bepo',          nome: 'Bepo' },
@@ -219,96 +344,197 @@ function Clientes() {
   // Duplica a lista pra criar o efeito de loop infinito sem corte visual
   const logosLoop = [...logos, ...logos];
 
+  const maskRef = React.useRef(null);
+  const trackRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const mask = maskRef.current;
+    const track = trackRef.current;
+    if (!mask || !track) return;
+    const items = Array.from(track.querySelectorAll('.logo-item'));
+    const STEPS = [[0, 1.20, 6]];   // [distância em vizinhos, escala, z]
+    const DRAG_SENS = 0.275;         // sensibilidade do arrasto
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const AUTO = reduce ? 0 : 0.4;   // px/frame do autoplay
+
+    let offset = 0, velocity = 0, half = 0;
+    let dragging = false, inBand = false;
+    let startX = 0, startOffset = 0, lastX = 0, raf = 0;
+
+    const measure = () => { half = track.scrollWidth / 2; };
+    const resetScale = () => items.forEach((it) => { it.style.transform = 'scale(1)'; it.style.zIndex = ''; it.classList.remove('is-active'); });
+    const scaleAround = (item) => {
+      resetScale();
+      item.classList.add('is-active');
+      const idx = items.indexOf(item);
+      STEPS.forEach(([d, s, z]) => {
+        [idx - d, idx + d].forEach((i) => {
+          if (i < 0 || i >= items.length) return;
+          items[i].style.transform = `scale(${s})`;
+          items[i].style.zIndex = z;
+        });
+      });
+    };
+    const render = () => {
+      if (half > 0) { while (offset <= -half) offset += half; while (offset > 0) offset -= half; }
+      track.style.transform = `translate3d(${offset.toFixed(2)}px,0,0)`;
+    };
+    const tick = () => {
+      if (dragging) { /* conduzido pelo ponteiro */ }
+      else if (Math.abs(velocity) > 0.15) { offset += velocity; velocity *= 0.93; }
+      else { velocity = 0; if (!inBand) offset -= AUTO; }
+      render();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const enterHandlers = items.map((it) => {
+      const h = () => { if (!dragging) scaleAround(it); };
+      it.addEventListener('mouseenter', h);
+      return [it, h];
+    });
+    const onLeave = () => { inBand = false; resetScale(); };
+    const onMove = (e) => {
+      const r = track.getBoundingClientRect();
+      const now = e.clientY >= r.top && e.clientY <= r.bottom;
+      if (inBand && !now) resetScale();   // saiu pra área branca → encolhe
+      inBand = now;
+      if (!dragging) return;
+      offset = startOffset + (e.clientX - startX) * DRAG_SENS;
+      velocity = (e.clientX - lastX) * DRAG_SENS;
+      lastX = e.clientX;
+      render();
+    };
+    const onDown = (e) => {
+      e.preventDefault();
+      dragging = true; mask.classList.add('dragging'); resetScale();
+      startX = e.clientX; startOffset = offset; lastX = e.clientX; velocity = 0;
+      mask.setPointerCapture(e.pointerId);
+    };
+    const onUp = () => { dragging = false; mask.classList.remove('dragging'); };
+    const noDrag = (e) => e.preventDefault();
+
+    mask.addEventListener('pointerleave', onLeave);
+    mask.addEventListener('pointermove', onMove);
+    mask.addEventListener('pointerdown', onDown);
+    mask.addEventListener('pointerup', onUp);
+    mask.addEventListener('pointercancel', onUp);
+    mask.addEventListener('dragstart', noDrag);
+    mask.addEventListener('selectstart', noDrag);
+    track.querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', measure, { once: true }); });
+    window.addEventListener('load', measure);
+    window.addEventListener('resize', measure);
+
+    measure();
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      enterHandlers.forEach(([it, h]) => it.removeEventListener('mouseenter', h));
+      mask.removeEventListener('pointerleave', onLeave);
+      mask.removeEventListener('pointermove', onMove);
+      mask.removeEventListener('pointerdown', onDown);
+      mask.removeEventListener('pointerup', onUp);
+      mask.removeEventListener('pointercancel', onUp);
+      mask.removeEventListener('dragstart', noDrag);
+      mask.removeEventListener('selectstart', noDrag);
+      window.removeEventListener('load', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
   return (
-    <section style={{
-      padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 56px)',
-      borderTop: `1px solid ${tokens.rule}`,
-      borderBottom: `1px solid ${tokens.rule}`,
-      background: tokens.card,
-      fontFamily: tokens.sans,
-      overflow: 'hidden'
+    <div id="clientes" style={{
+      marginTop: '40px',
+      fontFamily: tokens.sans
     }}>
       <style>{`
-        @keyframes logosScroll {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
+        .logos-mask {
+          position: relative;
+          overflow: hidden;
+          cursor: grab;
+          touch-action: none;
+          padding: 28px 0;
+          -webkit-user-select: none;
+          user-select: none;
+          -webkit-touch-callout: none;
         }
+        .logos-mask.dragging { cursor: grabbing; }
+        /* fades laterais via overlay (composição barata — não repinta no arrasto) */
+        .logos-mask::before, .logos-mask::after {
+          content: "";
+          position: absolute;
+          top: 0; bottom: 0;
+          width: 60px;
+          z-index: 2;
+          pointer-events: none;
+        }
+        .logos-mask::before { left: 0;  background: linear-gradient(90deg, ${tokens.paper}, rgba(250,250,247,0)); }
+        .logos-mask::after  { right: 0; background: linear-gradient(270deg, ${tokens.paper}, rgba(250,250,247,0)); }
         .logos-track {
           display: flex;
-          gap: 64px;
+          gap: clamp(40px, 5vw, 72px);
           align-items: center;
           width: max-content;
-          animation: logosScroll 70s linear infinite;
-        }
-        .logos-mask:hover .logos-track {
-          animation-play-state: paused;
+          will-change: transform;
         }
         .logo-item {
           flex-shrink: 0;
-          height: 64px;
+          height: 54px;
           display: flex;
           align-items: center;
           justify-content: center;
-          opacity: 0.55;
-          filter: grayscale(100%);
-          transition: opacity .25s ease, filter .25s ease;
-        }
-        .logo-item:hover {
-          opacity: 1;
-          filter: grayscale(0%);
+          transform-origin: center center;
+          transition: transform .96s cubic-bezier(.2,.75,.2,1);
         }
         .logo-item img {
           max-height: 100%;
-          max-width: 160px;
+          max-width: 150px;
           width: auto;
           height: auto;
           display: block;
           object-fit: contain;
+          filter: grayscale(1);
+          opacity: 0.6;
+          transition: filter .5s ease, opacity .5s ease;
+          pointer-events: none;
+          -webkit-user-drag: none;
+          user-select: none;
         }
-        @media (prefers-reduced-motion: reduce) {
-          .logos-track { animation: none; }
-        }
+        .logo-item.is-active img { filter: grayscale(0); opacity: 1; }
       `}</style>
 
-      <div style={{
-        display: 'grid', gridTemplateColumns: '280px 1fr', gap: 'clamp(32px, 6vw, 80px)', maxWidth: 1240, margin: '0 auto', alignItems: 'start'
-      }}>
-        <div>
-          <div style={{ fontSize: 12, color: tokens.inkMuted, fontFamily: tokens.mono, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            Conexões
-          </div>
-          
-          <p style={{ fontSize: 'clamp(17px, 4.2vw, 22px)', lineHeight: 1.35, margin: '14px 0 0', color: tokens.ink, letterSpacing: '-0.01em', overflowWrap: 'break-word' }}>
-            Qualquer sistema. Qualquer fonte.{' '}
-            <span style={{ color: tokens.inkSoft }}>Garimpamos o dado onde ele estiver.</span>
-          </p>
-        </div>
+      <Reveal>
+        <p style={{ margin: '0 0 clamp(24px, 3.5vw, 36px)', fontSize: 19, lineHeight: 1.55, color: tokens.inkSoft }}>
+          Empresas que confiam em nosso trabalho:
+        </p>
+      </Reveal>
 
-        <div>
-          <div className="logos-mask" style={{
-            position: 'relative',
-            overflow: 'hidden',
-            WebkitMaskImage: `linear-gradient(90deg, transparent 0, black 60px, black calc(100% - 60px), transparent 100%)`,
-            maskImage: `linear-gradient(90deg, transparent 0, black 60px, black calc(100% - 60px), transparent 100%)`
-          }}>
-            <div className="logos-track">
-              {logosLoop.map((logo, i) => (
-                <div key={`${logo.slug}-${i}`} className="logo-item" title={logo.nome}>
-                  <img src={`site/img/clientes/logo-${logo.slug}.png`} alt={logo.nome} />
-                </div>
-              ))}
+      <div className="logos-mask" ref={maskRef}>
+        <div className="logos-track" ref={trackRef}>
+          {logosLoop.map((logo, i) => (
+            <div key={`${logo.slug}-${i}`} className="logo-item" title={logo.nome}>
+              <img src={`site/img/clientes/logo-${logo.slug}.png`} alt={logo.nome} />
             </div>
-          </div>
+          ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
 function Manifesto() {
+  const kpis = [
+    { number: 100, suffix: '+', label: 'Clientes atendidos' },
+    { number: 30, suffix: '+', label: 'Sistemas integrados' },
+  ];
+  const strong = (t) => <strong style={{ fontWeight: 600, color: tokens.ink }}>{t}</strong>;
   return (
     <section id="sobre" style={{
-      padding: 'clamp(96px, 14vw, 160px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 140px)', fontFamily: tokens.sans
+      padding: 'clamp(96px, 14vw, 160px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 140px)',
+      background: tokens.paper,
+      borderTop: `1px solid ${tokens.rule}`,
+      borderBottom: `1px solid ${tokens.rule}`,
+      fontFamily: tokens.sans
     }}>
       <div style={{ maxWidth: 1240, margin: '0 auto' }}>
         <Reveal>
@@ -327,13 +553,41 @@ function Manifesto() {
             em decisões que geram <span style={{ textDecoration: 'underline', textDecorationColor: tokens.accent, textDecorationThickness: 6, textUnderlineOffset: 8 }}>resultados</span>.
           </h2>
         </Reveal>
-        <Reveal delay={260}>
-          <div style={{ marginTop: 'clamp(40px, 6vw, 64px)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'clamp(12px, 3vw, 48px)', borderTop: `1px solid ${tokens.rule}`, paddingTop: 'clamp(24px, 4vw, 40px)' }}>
-            <Stat number={100} suffix="+" label="Clientes atendidos" />
-            <Stat number={25} suffix="+" label="Sistemas integrados" />
-            <Stat number={2019} label="Atuamos desde" />
+        <Reveal delay={200}>
+          <div style={{ marginTop: 'clamp(40px, 6vw, 64px)', position: 'relative' }}>
+            <HeroMockup />
           </div>
         </Reveal>
+        <Reveal delay={280}>
+          <div className="sobre-grid" style={{
+            marginTop: 'clamp(40px, 6vw, 64px)',
+            display: 'grid', gridTemplateColumns: '1.5fr 1fr',
+            gap: 'clamp(32px, 6vw, 80px)', alignItems: 'start'
+          }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 660 }}>
+              <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: tokens.inkSoft }}>
+                Desde 2019, atuamos como parceira estratégica no desenvolvimento de soluções em {strong('Business Intelligence')}, com o propósito de {strong('transformar dados em inteligência de negócios')}.
+              </p>
+              <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: tokens.inkSoft }}>
+                Nosso trabalho apoia a tomada de decisão, proporciona uma gestão mais ágil, aumenta a eficiência operacional, otimiza recursos e fortalece a competitividade das organizações.
+              </p>
+              <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: tokens.inkSoft }}>
+                Contamos com uma equipe especializada que desenvolve projetos personalizados para transformar dados em {strong('insights estratégicos')} e entregar {strong('resultados concretos')}.
+              </p>
+            </div>
+            <div className="sobre-kpis" style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(22px, 3vw, 34px)' }}>
+              {kpis.map((k) => (
+                <div key={k.label} style={{
+                  paddingLeft: 18,
+                  borderLeft: `3px solid ${tokens.accent}`,
+                }}>
+                  <Stat number={k.number} suffix={k.suffix} label={k.label} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+        <Clientes />
       </div>
     </section>);
 
@@ -376,7 +630,7 @@ function Diferenciais() {
   return (
     <section id="diferenciais" style={{
       padding: 'clamp(80px, 12vw, 120px) clamp(20px, 5vw, 56px)',
-      background: tokens.card,
+      background: tokens.paper,
       borderTop: `1px solid ${tokens.rule}`,
       borderBottom: `1px solid ${tokens.rule}`,
       fontFamily: tokens.sans
@@ -413,7 +667,7 @@ function DiffCard({ n, title, body, tag, delay }) {
           padding: 'clamp(32px, 5vw, 48px) clamp(24px, 4vw, 40px) clamp(28px, 5vw, 44px)',
           borderRight: `1px solid ${tokens.rule}`,
           borderBottom: `1px solid ${tokens.rule}`,
-          background: hover ? tokens.paper : tokens.card,
+          background: hover ? tokens.card : tokens.paper,
           transition: 'background .2s',
           position: 'relative',
           minHeight: 380,
@@ -451,7 +705,7 @@ function Metodologia() {
     { n: '05', title: 'Suporte contínuo', body: 'Acompanhamento, evolução e aderência da solução ao longo do tempo. A gente fica.', icon: 'support' },
   ];
   return (
-    <section id="metodologia" style={{ padding: 'clamp(96px, 14vw, 160px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 140px)', fontFamily: tokens.sans }}>
+    <section id="metodologia" style={{ padding: 'clamp(96px, 14vw, 160px) clamp(20px, 5vw, 56px) clamp(80px, 12vw, 140px)', background: tokens.card, fontFamily: tokens.sans }}>
       <div style={{ maxWidth: 1240, margin: '0 auto' }}>
         <Reveal>
           <div style={{ fontSize: 12, color: tokens.inkMuted, fontFamily: tokens.mono, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Metodologia</div>
@@ -466,74 +720,6 @@ function Metodologia() {
         </div>
       </div>
     </section>
-  );
-}
-
-// Diagrama de fluxo SVG inline — 5 nós conectados, com ícones diagramáticos
-function FlowDiagram({ steps }) {
-  const [active, setActive] = React.useState(null);
-  return (
-    <div style={{
-      marginTop: 64,
-      padding: '56px 40px 40px',
-      background: tokens.card,
-      border: `1px solid ${tokens.rule}`,
-      borderRadius: 16,
-      position: 'relative',
-    }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 0, position: 'relative' }}>
-        {/* Linha conectora pontilhada por trás */}
-        <svg style={{ position: 'absolute', top: 36, left: '10%', right: '10%', width: '80%', height: 4, pointerEvents: 'none' }} viewBox="0 0 1000 4" preserveAspectRatio="none">
-          <line x1="0" y1="2" x2="1000" y2="2" stroke={tokens.rule} strokeWidth="2" strokeDasharray="4 6" />
-        </svg>
-        {steps.map((s, i) => (
-          <div
-            key={s.n}
-            onMouseEnter={() => setActive(i)}
-            onMouseLeave={() => setActive(null)}
-            style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              cursor: 'default', position: 'relative',
-            }}>
-            <div style={{
-              width: 72, height: 72, borderRadius: 999,
-              background: active === i ? tokens.primary : tokens.paper,
-              border: `1px solid ${active === i ? tokens.primary : tokens.rule}`,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              transition: 'all .25s',
-              transform: active === i ? 'scale(1.08)' : 'scale(1)',
-              boxShadow: active === i ? `0 8px 24px ${tokens.primary}30` : 'none',
-              position: 'relative', zIndex: 2,
-            }}>
-              <FlowIcon name={s.icon} color={active === i ? '#fff' : tokens.primary} size={32} />
-            </div>
-            <div style={{
-              fontFamily: tokens.mono, fontSize: 11, color: tokens.inkMuted, marginTop: 16, letterSpacing: '0.06em',
-            }}>STEP / {s.n}</div>
-            <div style={{
-              fontSize: 16, fontWeight: 500, color: tokens.ink, marginTop: 4, letterSpacing: '-0.01em',
-              transition: 'color .2s', textAlign: 'center',
-            }}>{s.title}</div>
-          </div>
-        ))}
-      </div>
-      {/* Setinhas verdes entre os passos */}
-      <div style={{
-        position: 'absolute', top: 72, left: 0, right: 0,
-        display: 'flex', justifyContent: 'space-around', pointerEvents: 'none',
-      }}>
-        {[0, 1, 2, 3].map(i => (
-          <span key={i} style={{
-            width: 0, height: 0,
-            borderTop: '5px solid transparent',
-            borderBottom: '5px solid transparent',
-            borderLeft: `7px solid ${tokens.accent}`,
-            marginLeft: `${20 * (i + 1)}%`,
-            opacity: 0.6,
-          }} />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -805,7 +991,7 @@ function SegIcon({ name, color, size = 28 }) {
           <path d="M23 4c-2 3-3 6-3 9 0 1.5.7 2.5 2 2.5h.5v12.5" />
         </svg>);
 
-    case 'beverage': // copo (mantido, mesmo não usado)
+    case 'beverage': // copo (segmento Bebidas)
       return <svg {...s} viewBox="0 0 32 32"><path d="M9 6h14l-2 20H11L9 6z" /><path d="M10 12h12" /></svg>;
     case 'metal': // engrenagem clássica — 8 dentes + furo central alinhado
       return (
@@ -858,7 +1044,7 @@ function Contato() {
           <div style={{ fontSize: 12, color: tokens.inkMuted, fontFamily: tokens.mono, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Contato</div>
           <h2 style={{ margin: '20px 0 0', fontSize: 'clamp(40px, 9vw, 120px)', lineHeight: 0.95, letterSpacing: '-0.04em', fontWeight: 500, color: tokens.ink, maxWidth: 1200 }}>
             Conta o problema.<br />
-            <span style={{ fontFamily: tokens.serif, fontStyle: 'italic', fontWeight: 500, color: tokens.primary }}>A gente responde</span>{' '}rápido.
+            A gente responde{' '}<span style={{ fontFamily: tokens.serif, fontStyle: 'italic', fontWeight: 500, color: tokens.primary }}>rápido</span>.
           </h2>
         </Reveal>
         <div style={{ marginTop: 'clamp(48px, 8vw, 80px)', display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 'clamp(32px, 6vw, 80px)', alignItems: 'stretch' }}>
@@ -1101,12 +1287,12 @@ function Home() {
   return (
     <div data-screen-label="AssessorTech" style={{
       background: tokens.paper, color: tokens.ink, fontFamily: tokens.sans,
-      minHeight: '100vh', overflowX: 'hidden', position: 'relative'
+      minHeight: '100vh', overflowX: 'clip', position: 'relative'
     }}>
       <Nav />
       <Hero />
-      <Clientes />
       <Manifesto />
+      <Conexoes />
       <Diferenciais />
       <Metodologia />
       <Beneficios />
@@ -1120,10 +1306,11 @@ function Home() {
 Object.assign(window, {
   Home,
   Hero, HeroMockup,
+  Conexoes,
   Clientes,
   Manifesto, Stat,
   Diferenciais, DiffCard,
-  Metodologia, FlowDiagram, FlowIcon, Step,
+  Metodologia, FlowIcon, Step,
   Beneficios, BenIcon,
   Segmentos, SegCard, SegIcon,
   Contato, ContactIcon, ContactCard, ContactForm, FormField,

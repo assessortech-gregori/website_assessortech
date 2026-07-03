@@ -51,6 +51,12 @@
     nav > .nav-links { display: none !important; }
     nav > .nav-burger { display: flex !important; }
 
+    /* PROJETOS HERO — menos respiro no topo em mobile */
+    #top {
+      padding-top: 14px !important;
+      padding-bottom: 4px !important;
+    }
+
     /* PROJETOS STACK — esconde o índice sticky (não faz sentido em mobile).
        minmax(0, 1fr) protege contra filhos de width fixo/grande. */
     [style*="grid-template-columns: 220px 1fr"] > aside {

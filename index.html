@@ -72,17 +72,36 @@
       text-align: center !important;
     }
 
-    /* HERO MOCKUP — 3 KPIs em coluna empilhados */
-    #top [style*="grid-template-columns: 1fr 1fr 1fr"] {
+    /* SCROLL CUE — seta dupla animada, só no mobile */
+    #top .hero-scroll-cue { display: flex !important; }
+
+    /* MOCKUP DASHBOARD (Sobre nós) — empilha e compacta.
+       O mockup vive no #sobre agora (não mais no #top); usa .dash-mock. */
+    #sobre .dash-mock {
       grid-template-columns: minmax(0, 1fr) !important;
+      gap: 0 !important;
     }
-    /* Tira os divisores verticais entre KPIs (viram horizontais) */
-    #top [style*="border-right"][style*="padding-right: 24"] {
+    #sobre .dash-mock > div {
       border-right: none !important;
       padding-right: 0 !important;
-      padding-bottom: 20px !important;
-      border-bottom: 1px solid rgba(14,17,22,.08) !important;
+      padding-bottom: 18px !important;
+      margin-bottom: 18px !important;
+      border-bottom: 1px solid rgba(14,17,22,.10) !important;
     }
+    #sobre .dash-mock > div:last-child {
+      padding-bottom: 0 !important;
+      margin-bottom: 0 !important;
+      border-bottom: none !important;
+    }
+    #sobre .dash-kpi-num { font-size: 30px !important; }
+    #sobre .dash-bars { height: 92px !important; }
+
+    /* CONEXÕES — grid pede 220px de mínimo (1 por linha no cel).
+       Força 3 por linha e encolhe célula + logo. */
+    #conexoes .sys-grid { grid-template-columns: repeat(3, 1fr) !important; }
+    #conexoes .sys-cell { height: 84px !important; padding: 10px 8px !important; }
+    #conexoes .sys-cell img { max-height: 36px !important; max-width: 90% !important; }
+    #conexoes .sys-mais { font-size: 10px !important; letter-spacing: 0.03em !important; }
 
     /* CLIENTES — colapsa heading|carrossel.
        Crucial usar minmax(0, 1fr) aqui: o logos-track tem width: max-content
@@ -118,6 +137,20 @@
     }
     #segmentos [style*="grid-template-columns: repeat(4"] {
       grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    /* SOBRE NÓS — texto|KPIs empilhado em 1 coluna */
+    #sobre .sobre-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    /* KPIs lado a lado (até 3 por linha) — sobra espaço em mobile/tablet */
+    #sobre .sobre-kpis {
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      gap: 20px !important;
+    }
+    #sobre .sobre-kpis > div {
+      flex: 1 1 30% !important;
     }
 
     /* CONTATO — info|form empilhado */
