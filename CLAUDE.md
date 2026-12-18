@@ -1,96 +1,65 @@
-# Sistema visual — Site AssessorTech
+# Site AssessorTech
 
-## Marca
-- Logo: símbolo "a" minúsculo com balão de fala interno + 3 pontos.
-- Metáfora dupla: **conversa** (proximidade) + **dados/insight** (3 pontos = pontos de dado).
-- Cores oficiais: **#3374BB** (primária) | **#97C93B** (secundária).
+Site institucional estático, gerado por `node build.mjs` e servido pelo GitHub Pages a partir da raiz do repositório.
 
-## Posicionamento
-"Traduzimos regra de negócio em tecnologia que gera resultados."
-Desde 2019. Atendemos indústrias de pequeno, médio e grande porte.
+## Ideia central
 
-## Tom de voz
-- Confiante e direto, sem floreios.
-- Próximo e humano.
-- Não vendemos "transformação digital"; resolvemos problema com pessoas que entendem o negócio.
+"Seu ERP já sabe a resposta. A gente faz ele falar."
+O site é organizado pelas perguntas que a gestão faz. Cada solução mostra a dor que resolve e as perguntas que responde, com o texto publicado no portal (portal.assessortech.com.br).
 
-## Tipografia (em uso, conferida no `<head>`)
-- **Inter Tight** — sans neutra, corpo + UI + títulos.
-- **Lora (italic 400/500)** — serif editorial nos acentos ("experiência", "traduz", "responde", etc).
-- **Crimson Pro (italic 400/500)** — serif para numeração (`01`, `02`… nos passos da metodologia e diferenciais).
-- **Geist Mono** — etiquetas, eyebrows, números técnicos (R$, %, datas).
-- Sem Inter, Roboto ou system-ui como fallback display — só como último fallback.
+## Como alterar
 
-## Cores (tokens em `shared.jsx`)
-| Token | Valor | Uso |
-|---|---|---|
-| `paper` | `#FAFAF7` | Fundo dominante |
-| `ink` | `#0E1116` | Texto principal, blocos escuros (Benefícios) |
-| `inkSoft` | `rgba(14,17,22,.66)` | Texto secundário |
-| `inkMuted` | `rgba(14,17,22,.45)` | Texto terciário, etiquetas |
-| `rule` | `rgba(14,17,22,.10)` | Linhas divisórias |
-| `primary` | `#3374BB` | Acento azul — CTA, numeração, eyebrow ativo |
-| `primaryDeep` | `#1F4F87` | Hover/variantes |
-| `accent` | `#97C93B` | Verde — sublinhados, badges, micro-destaques |
-| `card` | `#FFFFFF` | Cards e seções alternadas |
+1. Edite a fonte (`conteudo/`, `src/`, `assets/css`, `assets/js`).
+2. Rode `node build.mjs` (Node 20 ou mais novo, sem dependências).
+3. Confira em `python -m http.server 4173` e abra `http://localhost:4173/`.
 
-## Princípios visuais
-1. Papel (`#FAFAF7`) domina. Azul como bloco em momentos-chave. Verde só em pontos.
-2. Tipografia GIGANTE no hero e nos manifestos (`clamp(40-56px, vw, 132px)`). Sem timidez.
-3. Padding lateral fluido: `clamp(20px, 5vw, 56px)` em todas as seções.
-4. Movimento = entrada em scroll (`Reveal`), count-up em números, hovers ricos. Nada gratuito.
-5. Sem stock photo. Placeholders honestos onde faltarem assets reais.
+Nunca edite à mão o que o build gera: `index.html`, `servicos.html`, `demos.html`, `privacidade.html`, `404.html`, `solucoes/`, `plataformas/`, `sitemap.xml`, `robots.txt`. O build apaga e recria `solucoes/` e `plataformas/`.
 
-## Estrutura do site
+## Onde fica cada coisa
 
-**Páginas:**
-- `index.html` — home (uma página, scrollytelling)
-- `projetos.html` — galeria de demos Power BI com índice sticky
-- `privacidade.html` — política LGPD
-- `404.html` — página de erro
+| Caminho | O que é |
+|---|---|
+| `conteudo/catalogo.json` | As soluções, copiadas do portal (só blocos publicados) |
+| `conteudo/site.mjs` | Contato, áreas, sistemas, plataformas, clientes, segmentos, demos e o `MAPA` que classifica cada solução |
+| `src/home.mjs` | Seções da página inicial |
+| `src/cenas.mjs` | Perguntas e gráficos do console do topo (dados de demonstração) |
+| `src/solucao.mjs` | Cartão e página de cada solução |
+| `src/blocos.mjs` | Desenho de cada formato de bloco do portal |
+| `src/paginas.mjs` | Catálogo, plataformas, serviços, demos, privacidade e 404 |
+| `src/layout.mjs` | Cabeçalho, rodapé, formulário de contato e `<head>` |
+| `src/og.html` | Origem da imagem de compartilhamento `assets/img/og.png` |
+| `assets/css/site.css` | Todo o visual, com os tokens no `:root` |
+| `assets/js/site.js` | Todo o comportamento, script clássico sem módulo |
 
-**Home (ordem fixa):**
-1. **Nav** sticky — fundo branco (`card`) sempre; ao scrollar vira vidro branco com blur. Esconde ao rolar pra baixo, reaparece imediatamente ao rolar pra cima (`hidden` state, sem precisar voltar ao topo).
-2. **Hero** — manifesto tipográfico + 2 CTAs (fundo `card`/branco; mockup dashboard vive no Sobre nós)
-3. **Manifesto (Sobre nós)** — eyebrow + headline + **mockup dashboard primeiro**, depois grid `.sobre-grid` com 3 parágrafos de descrição + 2 KPIs (100+ clientes, 30+ sistemas). KPIs empilhados com marcador vertical curto verde (`accent`) à esquerda. **Fecha com o carrossel infinito de 19 logos de clientes** (`#clientes`, absorvido aqui): frase-âncora em sans 19px `inkSoft` ("Empresas que confiam em nosso trabalho:") + carrossel logo abaixo, sem divisória, colado à seção (margem ~40px). Fica logo abaixo do KPI "100+ clientes" pra virar prova concreta do número (fundo `paper`)
-4. **Conexões** — frase "qualquer sistema, qualquer fonte" + grade de 20 logos de sistemas integrados (coloridos, crescem no hover) (fundo `card`)
-5. **Diferenciais** — 4 cards (postura, não features) (fundo `paper`)
-6. **Metodologia** — 5 passos: Levantamento → Modelagem → Desenvolvimento → Validação → Suporte (fundo `card`)
-7. **Benefícios** — bloco escuro (`ink`), 3 cards
-8. **Segmentos** — grid de 8 áreas (cards clicáveis levam a `#contato`) (fundo `paper`)
-9. **Contato** — 4 cards de info + form (Web3Forms) (fundo `card`)
-10. **Footer**
+## Atualizar o catálogo
 
-> **Ritmo de cor:** alterna limpo do Hero até Metodologia — Hero (`card`) → Sobre (`paper`, com carrossel de clientes ao fim) → Conexões (`card`) → Diferenciais (`paper`) → Metodologia (`card`) → **Benefícios (`ink`, única âncora escura)** → Segmentos (`paper`) → Contato (`card`). O `#clientes` deixou de ser bloco `card` próprio — a âncora agora vive dentro do Sobre nós.
+- A fonte é o portal. Leia a solução pelos conectores do portal e grave em `catalogo.json` no mesmo formato: `cod`, `nome`, `o_que_e`, `para_quem`, `dor`, `perguntas`, `blocos`.
+- Solução nova precisa de uma linha no `MAPA` de `conteudo/site.mjs`: `[tipo, sistema ou plataforma, área]`. O build para com erro se faltar.
+- O bloco "Ideias & roadmap" fica fora do site (`FORA` em `src/dados.mjs`).
+- Não escreva texto de solução no site que não esteja no portal.
 
-## Arquitetura técnica
-- **Source:** `site/*.jsx` (sem Babel em produção)
-- **Build:** bundle pré-compilado em `dist/bundle.js`
-- **Regra de ouro:** alterações nos JSX **devem** ser replicadas no bundle.js em paralelo. JSX é a fonte canônica, bundle é o espelho que o navegador carrega.
-- HTMLs (index, projetos, privacidade, 404) são editadas à mão e carregam `dist/bundle.js` direto.
+## Regras
 
-## Responsividade mobile (estratégia em 2 camadas)
-**Camada 1 — Fluido (nos JSX/bundle):**
-- Paddings, gaps, fontes usam `clamp(min, vw, max)` — respiram continuamente.
-- Em desktop os clamps batem no `max` → valores idênticos ao design original.
+- Links e arquivos sempre relativos (`raizDe` em `src/layout.mjs`). O site roda em subpasta no GitHub Pages.
+- Número inventado só no console do topo e no chat da seção de IA, sempre com o selo de demonstração visível.
+- Sem emoji. Ícones são os SVG de `src/util.mjs`.
+- Sem comentário no código.
+- Fontes servidas pelo próprio site (`assets/fonts`). Sem CDN, sem analytics, sem cookie.
+- Página completa sem JavaScript: o JS só acrescenta movimento, filtros e trocas.
+- O formulário envia para o Web3Forms. Não envie teste real: simule o `fetch` no navegador.
 
-**Camada 2 — Estrutural (`<style id="mobile-overrides">` em cada HTML):**
-- Bloco `@media (max-width: 768px) { ... !important }` em `index.html`, `projetos.html`, `privacidade.html`.
-- Colapsa grids 2+ col → 1 col (Hero, Contato, Metodologia, etc).
-- Segmentos vira 2 cols. Sobre nós (`.sobre-grid`) colapsa texto|KPIs para 1 col.
-- Nav: links inline (`.nav-links`) escondidos, hambúrguer (`.nav-burger`) aparece → abre drawer full-screen.
-- Footer: pilha vertical centrada.
+## Sistema visual
 
-**Breakpoint único:** 768px. Mantém simples.
+- Cores da marca: azul `#3374BB`, verde `#97C93B`. Os demais tokens estão no `:root` do CSS.
+- Tipografia: Red Hat Display (títulos, peso 800), Red Hat Text (texto), Red Hat Mono (rótulos em caixa alta).
+- Forma da marca: o balão do logo. Cartões e botões usam três cantos arredondados e um canto vivo (`.bolha`, `.bolha--e`).
+- Os três pontos verdes do logo marcam os rótulos de seção e o estado "pensando".
+- Ritmo de fundo: topo azul, corpo claro, uma seção escura (IA) e rodapé escuro.
+- Gráficos: uma série, uma cor. Destaque por tom mais forte, nunca por cor nova. Texto sempre na cor de texto. Cada gráfico leva uma tabela equivalente para leitor de tela.
+- Tom de voz: direto e próximo. "A gente entrega", "Conta o problema", "Pode clicar". Use o nome que o BI usa (resultado líquido, margem líquida).
 
-## Convenções de copywriting
-- Eyebrows sempre em uma palavra ou frase curta, monospace, uppercase, letter-spacing `0.08em`.
-- Manchetes com palavra-chave em *itálico serifa* + cor primária (`Lora italic` em azul).
-- Números grandes usam `Crimson Pro italic` (numeração de seções).
-- Tom direto: "A gente entrega", "Conta o problema", "Pode clicar".
+## Imagens
 
-## Formulário de contato
-- Web3Forms endpoint (`api.web3forms.com/submit`)
-- Access key pública no JSX (OK ficar exposto, é design do serviço)
-- Honeypot anti-bot (`botcheck`)
-- Estados: `idle | sending | success | error`
+- Logos de cliente: WebP com fundo transparente, recortado, até 132 px de altura, em `assets/img/clientes/<slug>.webp`. Cadastre em `CLIENTES`.
+- Logos de sistema: mesmo padrão, até 96 px de altura, em `assets/img/sistemas/<slug>.webp`.
+- Imagem de compartilhamento: abra `src/og.html` em 1200 x 630 e salve a captura em `assets/img/og.png`.
